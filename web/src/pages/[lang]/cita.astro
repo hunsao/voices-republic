@@ -1,7 +1,8 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { manifest } from "../../lib/dades.js";
-import { t, arrel } from "../../lib/i18n.js";
+import { t } from "../../lib/i18n.js";
+import { CORA, PAQUET_R } from "../../lib/publicacio.js";
 
 export function getStaticPaths() {
   return [{ params: { lang: "ca" } }, { params: { lang: "en" } }];
@@ -9,12 +10,12 @@ export function getStaticPaths() {
 const llengua = Astro.params.lang as "ca" | "en";
 const ca = llengua === "ca";
 const v = manifest.dataset.versio;
-const doi = manifest.dataset.doi; // null fins que hi hagi DOI
+const doi = CORA.doi ?? manifest.dataset.doi; // null fins que hi hagi DOI
 const titol = "Voices of the Republic: A Speech Corpus of the Parliament of Catalonia (1932–1938)";
 const any = "2026";
 const enllac = doi ? `https://doi.org/${doi}` : "https://doi.org/[DOI pending]";
 
-const text = `Rodon, Toni, and David Carbonell. ${any}. ${titol}. Version ${v}. VEARLYDEM Project, Universitat Pompeu Fabra. [Repository]. ${enllac}.`;
+const text = `Rodon, Toni, and David Carbonell. ${any}. ${titol}. Version ${v}. VEARLYDEM Project, Universitat Pompeu Fabra. ${CORA.nom}. ${enllac}.`;
 const bibtex = `@misc{rodon_carbonell_${any}_voices,
   author    = {Rodon, Toni and Carbonell, David},
   title     = {{${titol.replace("–", "--")}}},
@@ -56,7 +57,9 @@ const formats = [
         <pre id={`cita-${id}`}><code>{contingut}</code></pre>
       </section>
     ))}
-    <p>{ca ? "També en format " : "Also as "}<a href={arrel("descarrega/CITATION.cff")}>CITATION.cff</a>.</p>
+    {ca
+      ? <p>El dipòsit inclou també <code>CITATION.cff</code>. Si feu servir el paquet d'R <code>{PAQUET_R.nom}</code>, <code>citation("{PAQUET_R.nom}")</code> en dona la referència.</p>
+      : <p>The deposit also includes <code>CITATION.cff</code>. If you use the R package <code>{PAQUET_R.nom}</code>, <code>citation("{PAQUET_R.nom}")</code> gives the reference.</p>}
     <h2>{ca ? "Les intervencions" : "Individual speeches"}</h2>
     <p>{ca
       ? "Per citar una intervenció concreta, el lector de l'explorador dona la referència al Diari de Sessions (sessió, data i pàgina) i l'enllaç a la pàgina del PDF original del Parlament."

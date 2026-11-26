@@ -1,0 +1,66 @@
+# Construeix les dades, l'explorador i la web, i ho publica a GitHub Pages.
+# Cal activar Pages amb «Source: GitHub Actions» (Settings → Pages).
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Base de l'explorador i JSON de la web
+        run: |
+          python -c "import sqlite3; sqlite3.connect(':memory:').execute('CREATE VIRTUAL TABLE t USING fts5(x)')"
+          python build/build_db.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            explorador/package-lock.json
+            web/package-lock.json
+
+      - name: Dependències
+        run: |
+          npm ci --prefix explorador
+          npm ci --prefix web
+
+      - name: Web + explorador
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: npm --prefix web run build:tot
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

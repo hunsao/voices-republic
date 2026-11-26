@@ -5,7 +5,7 @@ import Termes from "../../components/Termes.astro";
 import Cronologia from "../../components/Cronologia.astro";
 import Oradors from "../../components/Oradors.astro";
 import { manifest, fmtNum } from "../../lib/dades.js";
-import { ruta, explorador, arrel } from "../../lib/i18n.js";
+import { ruta, explorador } from "../../lib/i18n.js";
 
 export function getStaticPaths() {
   return [{ params: { lang: "ca" } }, { params: { lang: "en" } }];
@@ -28,7 +28,7 @@ const T = {
       [`${pct} %`, "intervencions amb orador identificat"],
     ],
     explorar: "Obrir l'explorador",
-    descarregar: "Descarregar les dades",
+    descarregar: "On són les dades",
     h_hemi: "El Parlament, dia a dia",
     e_hemi: "Moveu el lliscador per les 259 sessions: el color de cada escó és el partit del diputat en aquella data, i el farciment indica si el partit era al govern.",
     h_termes: "Quan es va parlar de…?",
@@ -40,7 +40,7 @@ const T = {
     h_comenca: "Per on començar",
     camins: [
       ["Cerqueu", "L'explorador funciona al navegador: cerca de text complet, filtres per orador, partit i govern, lectura en context i exportació.", "explorador"],
-      ["Analitzeu", "Descarregueu els CSV i el codebook. Hi ha exemples per llegir-los amb R i Python.", "dades"],
+      ["Analitzeu", "El dataset complet és a CORA, amb DOI, i també es pot fer servir des d'R amb el paquet parlcat2Rep.", "dades"],
       ["Entengueu-ne les decisions", "Com s'ha fet l'OCR, com s'assigna cada intervenció a una persona i a un partit, i quins límits té.", "metode"],
     ],
   },
@@ -56,7 +56,7 @@ const T = {
       [`${pct}%`, "speeches with an identified speaker"],
     ],
     explorar: "Open the explorer",
-    descarregar: "Download the data",
+    descarregar: "Get the data",
     h_hemi: "The Parliament, day by day",
     e_hemi: "Move the slider through the 259 sessions: each seat's colour is the member's party on that date, and a filled seat means the party was in government.",
     h_termes: "When did they talk about…?",
@@ -68,7 +68,7 @@ const T = {
     h_comenca: "Where to start",
     camins: [
       ["Search", "The explorer runs in your browser: full-text search, filters by speaker, party and government, reading in context, and export.", "explorador"],
-      ["Analyse", "Download the CSV files and the codebook. There are examples for reading them in R and Python.", "dades"],
+      ["Analyse", "The full dataset is in CORA, with a DOI, and can also be used from R with the parlcat2Rep package.", "dades"],
       ["Understand the decisions", "How the OCR was done, how each speech is assigned to a person and a party, and what the limits are.", "metode"],
     ],
   },

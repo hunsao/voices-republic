@@ -1,7 +1,8 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { manifest, fitxers, fmtBytes, fmtNum } from "../../lib/dades.js";
-import { arrel, t } from "../../lib/i18n.js";
+import { t, explorador } from "../../lib/i18n.js";
+import { CORA, PAQUET_R, urlDataset } from "../../lib/publicacio.js";
 
 export function getStaticPaths() {
   return [{ params: { lang: "ca" } }, { params: { lang: "en" } }];
@@ -9,6 +10,7 @@ export function getStaticPaths() {
 const llengua = Astro.params.lang as "ca" | "en";
 const ca = llengua === "ca";
 const x = manifest.xifres;
+const dataset = urlDataset();
 
 // Variables del fitxer principal (resum del codebook).
 const VARS = [
@@ -53,41 +55,69 @@ const desc = (c) => DESC[c]?.[ca ? 0 : 1] ?? (c.startsWith("DADES/") ? (ca ? "Ta
 
 const py = `import pandas as pd
 
-df = pd.read_csv("intervencions_1932_1938.csv", encoding="utf-8-sig")
+# ${ca ? "Fitxer descarregat de CORA" : "File downloaded from CORA"}
+df = pd.read_csv("INTERVENCIONS/intervencions_1932_1938.csv", encoding="utf-8-sig")
 
 # ${ca ? "Només intervencions amb persona, sense presidir la sessió" : "Speeches with a person, without chairing the session"}
 parla = df[df.nom_sencer.notna() & (df.resolucio != "presidencia_sessio")]
 paraules = parla.text.str.split().str.len()
 print(paraules.groupby(parla.party_data).sum().sort_values(ascending=False))`;
 
-const r = `library(readr)
-library(dplyr)
+const r = `${PAQUET_R.installa}
 
-df <- read_csv("intervencions_1932_1938.csv")
+library(parlcat2Rep)
+parl_download()  # ${ca ? "el text complet, un sol cop" : "the full text, only once"}
 
-# ${ca ? "Només intervencions amb persona, sense presidir la sessió" : "Speeches with a person, without chairing the session"}
-df |>
-  filter(!is.na(nom_sencer), resolucio != "presidencia_sessio") |>
-  mutate(paraules = lengths(strsplit(text, "\\\\s+"))) |>
-  count(party_data, wt = paraules, sort = TRUE)`;
+# ${ca ? "La Lliga, sense presidir la sessió" : "The Lliga, without chairing the session"}
+lliga <- parl_speeches(party = "LR", include_chair = FALSE)
+
+# ${ca ? "Tendència mensual d'un terme, per partit" : "Monthly trend of a term, by party"}
+parl_trend("estatut", group = "party")`;
 ---
 <Base llengua={llengua} pagina="dades" titol={ca ? "Dades" : "Data"}
-  descripcio={ca ? "Descàrrega del corpus, diccionari de variables i exemples en R i Python." : "Corpus download, variable dictionary, and examples in R and Python."}>
+  descripcio={ca ? "On trobar el corpus (CORA i el paquet d'R parlcat2Rep), diccionari de variables i exemples en R i Python." : "Where to find the corpus (CORA and the parlcat2Rep R package), variable dictionary, and examples in R and Python."}>
   <article class="contenidor pagina">
     <h1>{ca ? "Dades" : "Data"}</h1>
     <p class="entradeta estret">{ca
-      ? `Fitxers CSV en UTF-8 amb BOM, separats per comes, amb les dates en format AAAA-MM-DD. Els noms de les variables i dels valors són en català; tots es defineixen al codebook.`
-      : `CSV files in UTF-8 with BOM, comma-separated, with dates as YYYY-MM-DD. Variable and value names are in Catalan; all are defined in the codebook.`}</p>
+      ? `El corpus es distribueix en fitxers CSV (UTF-8 amb BOM, separats per comes, dates AAAA-MM-DD) i a través d'un paquet d'R. Els noms de les variables i dels valors són en català; tots es defineixen al codebook.`
+      : `The corpus is distributed as CSV files (UTF-8 with BOM, comma-separated, dates as YYYY-MM-DD) and through an R package. Variable and value names are in Catalan; all are defined in the codebook.`}</p>
     <p class="avis-esborrany estret">{t(llengua, "esborrany")}</p>
 
-    <h2>{ca ? "Fitxers" : "Files"}</h2>
+    <h2>{ca ? "On són les dades" : "Where the data are"}</h2>
+    <div class="vies">
+      <section class="via">
+        <h3>{ca ? "Dipòsit a CORA" : "Deposit in CORA"}</h3>
+        {ca
+          ? <p>El dataset complet (CSV, codebook, taules de referència i documentació de la revisió) es publica a <a href={CORA.portal}>{CORA.nom}</a>, amb DOI. És la font canònica per citar-lo i descarregar-lo.</p>
+          : <p>The full dataset (CSV files, codebook, reference tables and review documentation) is published in <a href={CORA.portal}>{CORA.nom}</a>, with a DOI. It is the canonical source for citing and downloading it.</p>}
+        {dataset
+          ? <p><a class="boto boto-ple" href={dataset}>{ca ? "Anar al dipòsit" : "Go to the deposit"} →</a></p>
+          : <p class="pendent">{ca ? "En preparació: l'enllaç i el DOI s'afegiran quan el dipòsit sigui públic." : "In preparation: the link and the DOI will be added once the deposit is public."}</p>}
+      </section>
+      <section class="via">
+        <h3>{ca ? "Paquet d'R" : "R package"}: <code>{PAQUET_R.nom}</code></h3>
+        <p>{ca
+          ? "Les metadades i les taules de referència van dins el paquet; el text es baixa una sola vegada i queda en memòria cau. Inclou funcions per cercar, comptar, fer tendències i passar a quanteda o tidytext."
+          : "Metadata and reference tables ship with the package; the text is downloaded once and cached. It includes functions to search, count, compute trends, and convert to quanteda or tidytext."}</p>
+        <p><a href={PAQUET_R.repo}>{PAQUET_R.repo.replace("https://", "")}</a></p>
+      </section>
+      <section class="via">
+        <h3>{ca ? "Explorador" : "Explorer"}</h3>
+        <p>{ca
+          ? "Per llegir i cercar sense instal·lar res. Exporta els resultats de cada cerca en CSV o Markdown."
+          : "To read and search without installing anything. It exports the results of each search as CSV or Markdown."}</p>
+        <p><a href={explorador(llengua)}>{ca ? "Obrir l'explorador" : "Open the explorer"} →</a></p>
+      </section>
+    </div>
+
+    <h3>{ca ? "Què hi ha al dipòsit" : "What the deposit contains"}</h3>
     <div class="desplacable">
       <table class="taula">
         <thead><tr><th scope="col">{ca ? "Fitxer" : "File"}</th><th scope="col">{ca ? "Contingut" : "Content"}</th><th scope="col" class="num">{ca ? "Mida" : "Size"}</th><th scope="col">SHA-256</th></tr></thead>
         <tbody>
           {llista.map((f) => (
             <tr>
-              <td><a href={arrel(`descarrega/${f.cami === "LICENSE" ? "LICENSE.txt" : f.cami}`)} download={f.cami.endsWith(".pdf") ? undefined : ""}><code>{f.cami}</code></a></td>
+              <td><code>{f.cami}</code></td>
               <td>{desc(f.cami)}</td>
               <td class="num">{fmtBytes(f.bytes, llengua)}</td>
               <td><code class="hash" title={f.sha256}>{f.sha256.slice(0, 12)}…</code></td>
@@ -97,8 +127,8 @@ df |>
       </table>
     </div>
     <p class="nota">{ca
-      ? `Versió ${manifest.dataset.versio} del dataset. Quan hi hagi DOI, el dipòsit serà la font canònica.`
-      : `Dataset version ${manifest.dataset.versio}. Once there is a DOI, the repository will be the canonical source.`}</p>
+      ? `Versió ${manifest.dataset.versio}. Les sumes SHA-256 permeten comprovar que els fitxers descarregats són els d'aquesta versió.`
+      : `Version ${manifest.dataset.versio}. The SHA-256 sums let you check that downloaded files belong to this version.`}</p>
 
     <h2>{ca ? "Abans de comptar" : "Before counting"}</h2>
     <ul class="estret">
@@ -128,7 +158,7 @@ df |>
     <h2>{ca ? "Primers passos" : "First steps"}</h2>
     <div class="codi">
       <div><h3>Python</h3><pre><code>{py}</code></pre></div>
-      <div><h3>R</h3><pre><code>{r}</code></pre></div>
+      <div><h3>R (<code>{PAQUET_R.nom}</code>)</h3><pre><code>{r}</code></pre></div>
     </div>
 
     <h2>{ca ? "Variables del fitxer principal" : "Variables of the main file"}</h2>
@@ -140,7 +170,7 @@ df |>
         </tbody>
       </table>
     </div>
-    <p class="nota">{ca ? "Valors, recomptes i taules de referència: " : "Values, counts and reference tables: "}<a href={arrel("descarrega/CODEBOOK.pdf")}>CODEBOOK.pdf</a>.</p>
+    <p class="nota">{ca ? "Valors, recomptes i taules de referència: " : "Values, counts and reference tables: "}<code>CODEBOOK.pdf</code>, {ca ? "al dipòsit" : "in the deposit"}.</p>
 
     <h2>{ca ? "Llicència" : "Licence"}</h2>
     <p class="estret">{ca ? "Dades i documentació: " : "Data and documentation: "}<a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 (CC BY 4.0)</a>. {ca ? "Els PDF originals són del Parlament de Catalunya." : "The original PDFs belong to the Parliament of Catalonia."}</p>
@@ -151,4 +181,9 @@ df |>
   .codi { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
   .codi h3 { margin: 0 0 0.3rem; font-size: 1rem; }
   .hash { font-size: 0.78rem; }
+  .vies { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+  .via { border-top: 3px solid var(--tinta); padding-top: 0.5rem; }
+  .via h3 { margin: 0.2rem 0 0.4rem; }
+  .via p { font-size: 0.95rem; }
+  .pendent { font-style: italic; color: var(--tinta-2); border-left: 3px solid var(--segell); padding-left: 0.6rem; }
 </style>

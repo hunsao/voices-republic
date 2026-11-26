@@ -3,9 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dades": "node scripts/copia-dades.mjs",
-    "dev": "npm run dades && astro dev",
-    "build": "npm run dades && astro build",
+    "dev": "astro dev",
+    "build": "astro build",
     "build:tot": "npm run build && npm --prefix ../explorador run build && node scripts/combina.mjs",
     "preview": "astro preview"
   },

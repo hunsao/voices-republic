@@ -1,7 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { manifest, fmtNum } from "../../lib/dades.js";
-import { arrel } from "../../lib/i18n.js";
+import { ruta } from "../../lib/i18n.js";
 
 export function getStaticPaths() {
   return [{ params: { lang: "ca" } }, { params: { lang: "en" } }];
@@ -9,8 +9,7 @@ export function getStaticPaths() {
 const llengua = Astro.params.lang as "ca" | "en";
 const x = manifest.xifres;
 const n = (v) => fmtNum(v, llengua);
-const codebook = arrel("descarrega/CODEBOOK.pdf");
-const fonts = arrel("descarrega/FONTS_I_REVISIO/SOURCES_AND_REVIEW.md");
+const dades = ruta(llengua, "dades");
 const portal = "https://www.parlament.cat/web/documentacio/recursos-documentals/diari-republica/index.html";
 ---
 <Base llengua={llengua} pagina="metode"
@@ -65,7 +64,7 @@ const portal = "https://www.parlament.cat/web/documentacio/recursos-documentals/
           <li>L'OCR no és perfecte. Les grafies de l'època tampoc no són uniformes («Tarradelles» i «Tarradellas»).</li>
         </ul>
 
-        <p class="mes-info">Tot el detall és al <a href={codebook}>codebook (PDF)</a> i a <a href={fonts}>SOURCES_AND_REVIEW.md</a>, amb cada cas revisat i la decisió presa.</p>
+        <p class="mes-info">Tot el detall és al codebook (<code>CODEBOOK.pdf</code>) i a <code>FONTS_I_REVISIO/SOURCES_AND_REVIEW.md</code>, amb cada cas revisat i la decisió presa. Tots dos es distribueixen amb el dataset: vegeu <a href={dades}>Dades</a>.</p>
       </Fragment>
     ) : (
       <Fragment>
@@ -115,7 +114,7 @@ const portal = "https://www.parlament.cat/web/documentacio/recursos-documentals/
           <li>The OCR is not perfect, and period spellings are not uniform ("Tarradelles" and "Tarradellas").</li>
         </ul>
 
-        <p class="mes-info">Full detail is in the <a href={codebook}>codebook (PDF)</a> and in <a href={fonts}>SOURCES_AND_REVIEW.md</a>, with every reviewed case and the decision taken.</p>
+        <p class="mes-info">Full detail is in the codebook (<code>CODEBOOK.pdf</code>) and in <code>FONTS_I_REVISIO/SOURCES_AND_REVIEW.md</code>, with every reviewed case and the decision taken. Both are distributed with the dataset: see <a href={dades}>Data</a>.</p>
       </Fragment>
     )}
   </article>
