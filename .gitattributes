@@ -1,0 +1,3 @@
+# Les dades publicades es guarden byte a byte: els SHA-256 del manifest han de coincidir
+# amb els de la versió publicada, sigui quin sigui el sistema que faci el checkout.
+dades/** -text

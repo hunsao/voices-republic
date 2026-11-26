@@ -1,0 +1,66 @@
+# Voices of the Republic: web i explorador
+
+Lloc web i explorador del corpus *Voices of the Republic: A Speech Corpus of the Parliament
+of Catalonia (1932–1938)*. És el projecte VEARLYDEM de la Universitat Pompeu Fabra.
+
+Tot és estàtic: no hi ha servidor, galetes ni analítica. L'explorador carrega una base SQLite
+amb un índex de text complet (FTS5) i fa les cerques al navegador.
+
+## Estructura
+
+```
+voices-republic/
+├── dades/      còpia de la versió publicada del corpus (CC BY 4.0) + sessions_pdf.csv
+├── build/      scripts Python: dades/ → generated/
+│   ├── importa.py     copia la versió publicada i extreu les URL dels PDF del Parlament
+│   ├── build_db.py    construeix la base de l'explorador, el manifest i els JSON de la web
+│   └── termes.json    termes suggerits de «Quan es va parlar de…?»
+├── generated/  productes del build (no es pugen al repositori)
+├── web/        lloc del projecte, Astro, CA + EN          (pendent)
+└── explorador/ aplicació de cerca, SQLite-WASM + FTS5      (pendent)
+```
+
+## Build de les dades
+
+Requereix Python 3.10 o posterior i només fa servir la biblioteca estàndard.
+
+```sh
+python build/build_db.py
+```
+
+Escriu a `generated/`:
+
+| Fitxer | Contingut |
+|---|---|
+| `corpus.sqlite.gz` | Base de l'explorador: `sessions`, `persones`, `partits`, `governs`, `canvis_partit`, `intervencions` i l'índex `fts` |
+| `manifest.json` | Versió, mides, SHA-256 i xifres clau. Totes les xifres de la web surten d'aquí |
+| `ginys/*.json` | Dades de la pàgina d'inici: termes, hemicicle, cronologia, oradors |
+| `informe_cerca.json` | Recomptes de proves de cerca, per vigilar-ne la qualitat |
+
+El build falla si alguna xifra publicada no quadra amb les dades: intervencions, sessions,
+persones, assignacions dubtoses, percentatge d'identificades, integritat referencial, URL de
+cada PDF, etc.
+
+### Cerca
+
+- Ignora els accents (`unicode61 remove_diacritics 2`): «Macià» i «Macia» donen el mateix.
+- **Ela geminada.** L'OCR l'escriu de tres maneres: `col·lectiu`, `col-lectiu` i `collectiu`.
+  L'índex les unifica com a `ll` a través de la vista `intervencions_cerca`. **L'explorador ha
+  d'aplicar la mateixa substitució a la consulta** (és a `meta.normalitzacio` i al manifest).
+- El text que es mostra és sempre l'original, de la taula `intervencions`.
+
+### Actualitzar les dades
+
+Quan canviï la versió publicada del corpus:
+
+```sh
+python build/importa.py --release <carpeta VOICES_REPUBLIC_...> --excel <Diaris_sessions_Parlament_1932-1938.xlsx>
+python build/build_db.py
+```
+
+`importa.py` necessita `openpyxl` per llegir l'Excel.
+
+## Llicències
+
+- Codi: MIT (`LICENSE`).
+- Dades i documentació del corpus: CC BY 4.0 (`dades/LICENSE`).

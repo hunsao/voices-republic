@@ -1,0 +1,16 @@
+﻿govern,data_inici,data_fi,president,partits,font,nota
+1932-12 Macià I,1932-12-19,1933-01-23,Francesc Macià i Llussà,ERC,"Viquipèdia, Govern de Catalunya 1932-1933; Resum p.9",Govern monocolor d'ERC.
+1933-01 Macià II,1933-01-24,1933-10-03,Francesc Macià i Llussà,ERC,"Viquipèdia, Govern de Catalunya 1932-1933; Resum p.9",Govern monocolor d'ERC.
+1933-10 Macià III,1933-10-04,1934-01-02,Francesc Macià i Llussà,ERC,"Viquipèdia, Govern de Catalunya 1932-1933; Resum p.10","Macià mor el 25-12-1933; Casanovas, president interí, confirma els consellers fins al govern Companys. El grup de Lluhí (futur PNRE) en queda fora i forma minòria pròpia el 10-10-1933."
+1934-01 Companys I,1934-01-03,1934-10-13,Lluís Companys i Jover,ERC|PNRE|ACR|USC,"Viquipèdia, Govern de Catalunya 1934-1939 (introducció); Resum p.10","La taula de la Viquipèdia posa Selves com a ERC, però la introducció de la mateixa pàgina el posa com a PNRE (vegeu canvis_partit.csv). Suspès el 13-10-1934 pels Fets d'octubre."
+Suspensió,1934-10-14,1936-02-29,,,"Viquipèdia, Govern de Catalunya 1934-1939",Govern empresonat i Parlament suspès. No hi ha sessions al corpus.
+1936-03 Companys (restitució),1936-03-01,1936-05-25,Lluís Companys i Jover,ERC|PNRE|ACR|USC,"Viquipèdia, Govern de Catalunya 1934-1939",Lluhí torna a ERC el maig de 1936 (data aproximada; canvis_partit.csv).
+1936-05 Companys,1936-05-26,1936-07-30,Lluís Companys i Jover,ERC|ACR|IND,"Viquipèdia, Govern de Catalunya 1934-1939",Surt la USC (Comorera). Corachan surt sense partit a la Viquipèdia.
+1936-07 Casanovas,1936-07-31,1936-08-05,Lluís Companys i Jover,ERC|ACR|PSUC|UR|IND,"Viquipèdia, Govern de Catalunya 1934-1939",Primer govern de guerra. La Viquipèdia posa Vidiella com a UGT (sindicat); el seu partit és el PSUC.
+1936-08 Casanovas,1936-08-06,1936-09-25,Lluís Companys i Jover,ERC|ACR|UR|IND,"Viquipèdia, Govern de Catalunya 1934-1939",Surten els consellers del PSUC.
+1936-09 Tarradellas I,1936-09-26,1936-12-16,Lluís Companys i Jover,ERC|CNT|PSUC|UR|POUM|IND,"Viquipèdia, Govern de Catalunya 1934-1939",Entren la CNT i el POUM.
+1936-12 Tarradellas II,1936-12-17,1937-04-02,Lluís Companys i Jover,ERC|CNT|PSUC|UR,"Viquipèdia, Govern de Catalunya 1934-1939",Surt el POUM.
+1937-04 Tarradellas III,1937-04-03,1937-04-15,Lluís Companys i Jover,ERC|CNT|PSUC|UR,"Viquipèdia, Govern de Catalunya 1934-1939",La Viquipèdia posa Comorera com a UGT (sindicat); el seu partit és el PSUC.
+1937-04 Tarradellas IV,1937-04-16,1937-05-04,Lluís Companys i Jover,ERC|CNT|PSUC|UR,"Viquipèdia, Govern de Catalunya 1934-1939",Comorera i Vidiella com a UGT a la Viquipèdia; Miret també (PSUC).
+1937-05 provisional,1937-05-05,1937-06-28,Lluís Companys i Jover,ERC|CNT|PSUC|UR,"Viquipèdia, Govern de Catalunya 1934-1939",Govern provisional dels Fets de maig. Sesé surt sense partit a la Viquipèdia (UGT/PSUC); mor el 6-5-1937.
+1937-06 Tarradellas V,1937-06-29,1939-02-28,Lluís Companys i Jover,ERC|PSUC|UR|ACR,"Viquipèdia, Govern de Catalunya 1934-1939",Surt la CNT. És l'únic govern de les sessions del 1937-1938. La Viquipèdia posa Comorera i Vidiella com a UGT.

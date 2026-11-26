@@ -1,0 +1,10 @@
+[
+  {"id": "estatut", "ca": "Estatut", "en": "Statute", "consulta": "estatut*"},
+  {"id": "conreu", "ca": "Contractes de conreu", "en": "Cultivation contracts", "consulta": "\"contractes de conreu\" OR \"contracte de conreu\" OR \"llei de contractes\""},
+  {"id": "rabassaires", "ca": "Rabassaires", "en": "Rabassaires", "consulta": "rabassa*"},
+  {"id": "ordre_public", "ca": "Ordre públic", "en": "Public order", "consulta": "\"ordre public\""},
+  {"id": "ensenyament", "ca": "Ensenyament", "en": "Education", "consulta": "ensenyament OR escola OR escoles OR mestres"},
+  {"id": "pressupost", "ca": "Pressupost", "en": "Budget", "consulta": "pressupost*"},
+  {"id": "sis_octubre", "ca": "Sis d'Octubre", "en": "Sixth of October", "consulta": "\"sis d octubre\" OR \"6 d octubre\""},
+  {"id": "guerra", "ca": "Guerra", "en": "War", "consulta": "guerra"}
+]

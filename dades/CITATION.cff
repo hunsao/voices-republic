@@ -1,0 +1,22 @@
+# DRAFT - the citation and licence are proposals and are not final.
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it as below."
+type: dataset
+title: "Voices of the Republic: A Speech Corpus of the Parliament of Catalonia (1932-1938)"
+version: "1.0"
+date-released: "2026-10-16"
+license: CC-BY-4.0
+authors:
+  - family-names: Rodon
+    given-names: Toni
+    affiliation: Universitat Pompeu Fabra
+  - family-names: Carbonell
+    given-names: David
+    affiliation: Universitat Pompeu Fabra
+# doi: "10.xxxx/xxxxx"   # pending
+keywords:
+  - parliamentary speeches
+  - Parliament of Catalonia
+  - Second Spanish Republic
+  - text as data
+  - VEARLYDEM

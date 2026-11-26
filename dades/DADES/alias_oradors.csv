@@ -1,0 +1,39 @@
+﻿clau_orador,sessio,pagina,nom_sencer,motiu,tipus_revisio,alternativa,decisio
+MIES,,,Pere Mias i Codina,Grafia de l'època: el Resum de deliberacions escriu «Mies»,,,
+COMES,,,Pere Comas i Calvet,Grafia de l'època: el Resum escriu «Comes»,,,
+RIBES,,,Francesc Ribas i Soberano,Grafia de l'època (Ribes / Ribas),,,
+IBARS,,,Gonçal Yvars i Meseguer,Grafia: la Viquipèdia escriu «Ibars Meseguer»; el Fullet «Yvars»,,,
+IVARS,,,Gonçal Yvars i Meseguer,Grafia / OCR,,,
+SALLES,,,Jaume Sellés i Figueres,Grafia: la Viquipèdia escriu «Sallés i Figueras»; el Fullet «Sellés i Figueres»,,,
+TRIES,,,Josep Maria Trias de Bes i Giró,Grafia de l'època (Tries / Trias),,,
+RAURET,,,Martí Rouret i Callol,OCR,,,
+LLUHF,,,Joan Lluhí i Vallescà,OCR,,,
+TALUER,,,Joan Tauler i Palomares,OCR,,,
+AUDREU,,,Josep Andreu i Abelló,OCR,,,
+SOI,,,Romà Sol i Mestre,OCR (l llegida com a i),,,
+ESTANISLAU RUIZ,,,Estanislau Ruiz i Ponsetí,Nom i primer cognom,,,
+HUMBERT TORRES,,,Humbert Torres i Barberà,Nom i primer cognom,,,
+VENTURA I GASSOL,,,Bonaventura Gassol i Rovira,Hipocorístic «Ventura»,,,
+FABREGUES,,,,Comprovat al PDF (1933-02-28 p.4): el Diari diu «FABREGUES» i no hi ha cap més pista. Es deixa sense assignar.,orador_ambigu,,"DECISIÓ (revisió humana, 5-10-2026): no s'assigna; el PDF diu «FABREGUES» sense cap altra pista."
+DURAN I GUARDIOLA,,,Miquel Vidal i Guardiola,«Duran i Guardiola» no existeix al Fullet: és errada d'impremta del Diari. Dubte entre Duran i Ventosa i Vidal i Guardiola (tots dos LR). A favor de Duran semblava el sumari («resta en l'ús de la paraula el senyor Duran i Ventosa per a defensar un vot particular a l'article 25»).,orador_ambigu,Lluís Duran i Ventosa,"DECISIÓ (revisió humana, 5-10-2026): Miquel Vidal i Guardiola. Comprovat als PDFs (1933-03-30 p.15 i 1933-04-04 p.15): pel context, és qui parla tota l'estona en aquell debat."
+SOL I CASABO,,,,Dos oradors alhora (Sol i Casabó),multiples_oradors,,"DECISIÓ (revisió humana, 5-10-2026): dos oradors alhora; sense persona."
+RUIZ I PONSETI I TRIES DE BES,,,,Dos oradors alhora,multiples_oradors,,DECISIÓ: dos oradors alhora; sense persona (mateix criteri que Sol i Casabó).
+FARRERES I DURAN I DIVERSOS SENYORS DIPUTATS,,,,Diversos oradors alhora,multiples_oradors,,"DECISIÓ (revisió humana, 5-10-2026): diversos oradors; sense persona."
+ROMEVA SENYORS DIPUTATS,,,Pau Romeva i Ferrer,Comprovat al PDF (1934-03-20 p.16): «El Sr. ROMEVA: Senyors Diputats: …»; l'OCR va enganxar la salutació a la capçalera.,orador_ambigu,,"DECISIÓ (revisió humana, 5-10-2026): Pau Romeva i Ferrer; el PDF diu «El Sr. ROMEVA: Senyors Diputats:»."
+OFICIAL MAJOR,,,,"Funcionari, no diputat (Fullet: Oficial Major Carles Soldevila i Zubiburu; accidental Lluís Franquesa i Feliu) Decisió de la revisió humana: no s'assigna a cap diputat; es deixa aquest comentari per saber-ho.",no_diputat,Carles Soldevila i Zubiburu,"DECISIÓ (revisió humana, 5-10-2026): no s'assigna; es deixa el comentari (Carles Soldevila i Zubiburu, funcionari)."
+COMPANYS,DSPC_1932-12-06_Sessio_001,,Lluís Companys i Jover,"Índex del Resum (Sessio_000): «COMPANYS (Ll.): Agraeix haver estat elegit President», sessió 1, 6-12-32",,,
+COMPANYS,DSPC_1933-10-10_Sessio_103,,Lluís Companys i Jover,"Índex del Resum: «COMPANYS (Ll.): Intervenció / Nova intervenció», sessió 103, 10-10-33",,,
+COMPANYS,DSPC_1933-10-25_Sessio_111,,Lluís Companys i Jover,"Índex del Resum: «COMPANYS (Ll.): Explica el seu vot», sessió 111; sumari: «Companys (Ll.)»",,,
+COMPANYS,DSPC_1933-12-11_Sessio_129,,Lluís Companys i Jover,"Índex del Resum: «COMPANYS (Ll.): La defensa / Rectificació / Resposta», sessió 129",,,
+COMPANYS,DSPC_1933-12-14_Sessio_132,,Lluís Companys i Jover,"Índex del Resum: «COMPANYS, Lluís: Adhesió en nom de la Majoria», sessió 132",,,
+COMPANYS,DSPC_1933-12-29_Sessio_138,,Lluís Companys i Jover,"Índex del Resum: «COMPANYS (Ll.): Discurs / Resposta / Rectificació», sessió 138",,,
+COMPANYS,,,Lluís Companys i Jover,"Reserva: ara cap intervenció la fa servir. Les 42 es resolen per l'acotació de la capçalera («(Ll.)», «(Josep)») o per l'índex del Resum.",orador_ambigu,Josep Companys i Jover,"REVISAT 5-10-2026: 41 intervencions de Lluís i 1 de Josep (7-3-1933), comprovat al PDF; es resol amb l'acotació de la capçalera («(Josep)», «(Ll.)») i amb l'índex del Resum."
+ROVIRA,DSPC_1932-12-09_Sessio_004,,Joan Rovira i Roure,"Índex del Resum: «ROVIRA I ROURE: Exposa els motius pels quals no es considera incapacitat per a presentar-se en candidatura», sessió 4, p.3. Les 2 interjeccions de la p.11 són dins el debat sobre la seva acta.",,,
+ROVIRA,DSPC_1933-03-03_Sessio_022,8,Joan Rovira i Roure,Índex del Resum: Rovira i Roure a les p. impreses 483-488 (p.8 del PDF = 486),,,
+ROVIRA,DSPC_1933-03-03_Sessio_022,9,Joan Rovira i Roure,Índex del Resum: Rovira i Roure a les p. impreses 483-488 (p.9 del PDF = 487),,,
+ROVIRA,DSPC_1933-03-03_Sessio_022,10,Joan Rovira i Roure,"Índex del Resum: «ROVIRA I ROURE: Rectificació», p. impresa 488 (= p.10 del PDF)",,,
+ROVIRA,DSPC_1933-03-15_Sessio_028,,Joan Rovira i Roure,"Índex del Resum: «ROVIRA I ROURE: Pregunta… / Rectificació», sessió 28",,,
+ROVIRA,DSPC_1933-03-21_Sessio_031,,Joan Rovira i Roure,"Índex del Resum: «ROVIRA I ROURE: Rectificació», sessió 31",,,
+ROVIRA,DSPC_1933-03-22_Sessio_032,,Joan Rovira i Roure,"Índex del Resum: «ROVIRA I ROURE: Defensa tres vots particulars / Rectificació / Explica el vot», sessió 32",,,
+ROVIRA,DSPC_1936-07-01_Sessio_245,,Joan Rovira i Roure,El sumari de la sessió només esmenta Rovira i Roure (el Resum no cobreix 1936),,,
+ROVIRA,,,Joan Rovira i Roure,"Criteri del Diari, comprovat al PDF (5-10-2026): «Sr. ROVIRA» a seques és Rovira i Roure; Rovira i Virgili surt sempre amb els dos cognoms.",orador_ambigu,Antoni Rovira i Virgili,"DECISIÓ (revisió humana, 5-10-2026): «Sr. ROVIRA» a seques és Rovira i Roure; Rovira i Virgili surt sempre amb els dos cognoms."
