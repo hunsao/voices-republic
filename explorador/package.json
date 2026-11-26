@@ -1,0 +1,20 @@
+{
+  "name": "voices-republic-explorador",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dades": "node scripts/copia-dades.mjs",
+    "dev": "npm run dades && vite",
+    "build": "npm run dades && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@fontsource/source-serif-4": "^5.3.1",
+    "@sqlite.org/sqlite-wasm": "^3.54.1-build1"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}

@@ -17,7 +17,7 @@ voices-republic/
 │   └── termes.json    termes suggerits de «Quan es va parlar de…?»
 ├── generated/  productes del build (no es pugen al repositori)
 ├── web/        lloc del projecte, Astro, CA + EN          (pendent)
-└── explorador/ aplicació de cerca, SQLite-WASM + FTS5      (pendent)
+└── explorador/ aplicació de cerca, Vite + SQLite-WASM + FTS5
 ```
 
 ## Build de les dades
@@ -59,6 +59,31 @@ python build/build_db.py
 ```
 
 `importa.py` necessita `openpyxl` per llegir l'Excel.
+
+## Explorador
+
+Requereix Node 20 o posterior i el build de dades fet (`generated/`).
+
+```sh
+cd explorador
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # dist/, estàtic, amb rutes relatives
+```
+
+`npm run dev` i `npm run build` copien `generated/corpus.sqlite.gz` i `manifest.json` a
+`explorador/public/dades/`. El navegador descarrega la base, en comprova el SHA-256 amb el
+manifest, la descomprimeix i l'obre en memòria dins un Web Worker. Les cerques no surten mai
+del navegador.
+
+- `src/consulta.js`: de la consulta de l'usuari a FTS5 (paraules, frases, prefix, AND/OR/NOT,
+  parèntesis) i els filtres SQL.
+- `src/ressalta.js`: ressaltat i fragments sobre el text original. No fa servir `snippet()`,
+  perquè l'índex treballa amb el text normalitzat.
+- `src/grafic.js`: tendència mensual en SVG, per 1.000 intervencions o en nombres absoluts,
+  total o per partit.
+- L'estat de la cerca és a la URL (`?q=…&partit=…&llegir=<id>`): qualsevol vista es pot
+  compartir.
 
 ## Llicències
 
