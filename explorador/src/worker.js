@@ -61,11 +61,68 @@ async function obre({ url, sha256, bytesGz }) {
   return { versioSqlite: sqlite3.version.libVersion };
 }
 
+// ------------------------------------------------------------------ comparar
+// Recompte de paraules com el tokenitzador de l'índex: sense diacrítics, minúscules,
+// ela geminada unificada. Només lletres, de dues o més.
+function compta(sql, bind, parelles) {
+  const freq = new Map();
+  let total = 0;
+  let n = 0;
+  db.exec({
+    sql,
+    bind,
+    rowMode: "array",
+    callback: ([text]) => {
+      n++;
+      let t = text.includes("<") ? text.replace(/<[^>]+>/g, " ") : text;
+      for (const [a, b] of parelles) t = t.split(a).join(b);
+      t = t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+      for (const m of t.matchAll(/\p{L}{2,}/gu)) {
+        const w = m[0];
+        freq.set(w, (freq.get(w) ?? 0) + 1);
+        total++;
+      }
+    },
+  });
+  return { freq, total, n };
+}
+
+const fons = new Map();
+function compara({ a, b, fonsSql, parelles, minim = 10, top = 40 }) {
+  if (!fons.has(fonsSql)) fons.set(fonsSql, compta(fonsSql, [], parelles));
+  const F = fons.get(fonsSql);
+  const A = compta(a.sql, a.bind, parelles);
+  const B = compta(b.sql, b.bind, parelles);
+  if (!A.total || !B.total) return { a: { n: A.n, total: A.total }, b: { n: B.n, total: B.total }, paraules: [] };
+  const a0 = F.total;
+  const out = [];
+  const vocab = new Set([...A.freq.keys(), ...B.freq.keys()]);
+  for (const w of vocab) {
+    const ya = A.freq.get(w) ?? 0;
+    const yb = B.freq.get(w) ?? 0;
+    if (ya + yb < minim) continue;
+    const al = F.freq.get(w) ?? 0.5;
+    const d = Math.log((ya + al) / (A.total + a0 - ya - al)) - Math.log((yb + al) / (B.total + a0 - yb - al));
+    const z = d / Math.sqrt(1 / (ya + al) + 1 / (yb + al));
+    out.push({ w, z, ya, yb });
+  }
+  out.sort((x, y) => y.z - x.z);
+  return {
+    a: { n: A.n, total: A.total },
+    b: { n: B.n, total: B.total },
+    perA: out.slice(0, top),
+    perB: out.slice(-top).reverse(),
+  };
+}
+
 self.onmessage = async ({ data }) => {
   const { id, tipus } = data;
   try {
     if (tipus === "obre") {
       envia({ id, resultat: await obre(data) });
+    } else if (tipus === "compara") {
+      if (!db) throw new Error("La base encara no és oberta.");
+      envia({ id, resultat: compara(data) });
     } else if (tipus === "consulta") {
       if (!db) throw new Error("La base encara no és oberta.");
       const files = db.exec({ sql: data.sql, bind: data.bind ?? [], rowMode: "object", returnValue: "resultRows" });

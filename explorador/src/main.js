@@ -8,10 +8,12 @@ import "./style.css";
 
 import { creaBase } from "./db.js";
 import { analitza, clausules, COLUMNES, configuraNormalitzacio, FILTRES_PER_DEFECTE, ordenacio } from "./consulta.js";
-import { esc, fragment, ressalta } from "./ressalta.js";
+import { esc, fragment, ressalta, taules, textPla, textSenseEntitats } from "./ressalta.js";
 import { dataLlarga, llenguaActual, num, posaLlengua, t } from "./i18n.js";
 import { colorPartit, ORDRE } from "./partits.js";
 import { dibuixaTendencia } from "./grafic.js";
+import { creaComparar } from "./vista-comparar.js";
+import { creaBiblioteques } from "./vista-biblioteques.js";
 
 const PER_PAGINA = 50;
 const $ = (s) => document.querySelector(s);
@@ -25,6 +27,11 @@ let pagina = 0;
 let generacio = 0;
 let darrerTendencia = null;
 const lector = { id: null, abans: 3, despres: 3 };
+const VISTES = ["cerca", "comparar", "biblioteques"];
+let vista = "cerca";
+let comparar;
+let biblioteques;
+let desades = new Set();
 
 // ------------------------------------------------------------------ estat ↔ URL
 
@@ -32,7 +39,7 @@ function llegeixURL() {
   const p = new URLSearchParams(location.search);
   estat = { ...FILTRES_PER_DEFECTE };
   for (const k of Object.keys(FILTRES_PER_DEFECTE)) if (p.has(k)) estat[k] = p.get(k);
-  return { lang: p.get("lang"), llegir: p.get("llegir") };
+  return { lang: p.get("lang"), llegir: p.get("llegir"), vista: p.get("vista"), a: p.get("a"), b: p.get("b") };
 }
 
 function escriuURL() {
@@ -40,6 +47,12 @@ function escriuURL() {
   for (const [k, v] of Object.entries(estat)) if (v !== FILTRES_PER_DEFECTE[k]) p.set(k, v);
   if (llenguaActual() !== "ca") p.set("lang", llenguaActual());
   if (lector.id) p.set("llegir", lector.id);
+  if (vista !== "cerca") p.set("vista", vista);
+  if (vista === "comparar" && comparar) {
+    const [a, b] = comparar.grups();
+    p.set("a", a);
+    p.set("b", b);
+  }
   const qs = p.toString();
   history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
 }
@@ -106,6 +119,38 @@ function etiquetes(r) {
   return h;
 }
 
+const botoDesa = (r) =>
+  `<button type="button" class="boto-text desa${desades.has(r.id) ? " desada" : ""}" data-desa="${r.id}"
+    data-qui="${esc(`${r.nom_sencer ?? r.orador ?? ""} · ${r.data}`)}">${desades.has(r.id) ? t("desada") : t("desa")}</button>`;
+
+function marcaDesades(ids) {
+  desades = ids;
+  document.querySelectorAll("[data-desa]").forEach((b) => {
+    const s = desades.has(Number(b.dataset.desa));
+    b.classList.toggle("desada", s);
+    b.textContent = s ? t("desada") : t("desa");
+  });
+  if (lector.fila) $("#b-desa-lector").textContent = desades.has(lector.fila.id) ? t("desada") : t("desa");
+}
+
+// ------------------------------------------------------------------ vistes
+
+function canviaVista(v, { executar = true } = {}) {
+  vista = VISTES.includes(v) ? v : "cerca";
+  for (const nom of VISTES) {
+    const b = $(`#p-${nom}`);
+    b.setAttribute("aria-selected", String(nom === vista));
+    b.tabIndex = nom === vista ? 0 : -1;
+  }
+  $("#f-cerca").hidden = vista !== "cerca";
+  $("#resultats").hidden = vista !== "cerca";
+  $("#vista-comparar").hidden = vista !== "comparar";
+  $("#vista-biblioteques").hidden = vista !== "biblioteques";
+  $(".filtres").hidden = vista === "biblioteques";
+  if (executar && vista === "biblioteques") biblioteques.pinta();
+  escriuURL();
+}
+
 // ------------------------------------------------------------------ cerca
 
 async function executa({ reinicia = true } = {}) {
@@ -147,11 +192,12 @@ function pintaFiles(files, reinicia) {
         <span class="fitxa-qui">${nomOrador(r)}</span>
         ${etiquetes(r)}
       </div>
-      <p class="fitxa-text">${fragment(r.text, analisi.termes)}</p>
+      <p class="fitxa-text">${fragment(textPla(r.text), analisi.termes)}</p>
       <div class="fitxa-peu">
         <span>${dataLlarga(r.data)}</span>
         <span>${t("sessio")} ${r.sessio_id} · ${t("pagina")} ${r.pagina}</span>
         <span>${num(r.paraules)} ${t("paraules")}</span>
+        ${botoDesa(r)}
         <button type="button" class="boto-text" data-llegir="${r.id}">${t("llegir")}</button>
       </div>
     </li>`,
@@ -240,7 +286,8 @@ async function obreLector(id, { mantenContext = false } = {}) {
   $("#lector-cos").innerHTML = context
     .map((r) => {
       const actual = r.id === lector.id;
-      const text = actual ? ressalta(r.text, analisi.termes) : esc(r.text);
+      const original = textSenseEntitats(r.text);
+      const text = taules(actual ? ressalta(original, analisi.termes) : esc(original));
       return `<article class="torn${actual ? " actual" : ""}" ${actual ? 'id="torn-actual"' : ""}>
         <header><strong>${nomOrador(r)}</strong> ${etiquetes(r)} <span class="torn-pag">${t("pagina")} ${r.pagina}</span></header>
         <div class="torn-text">${text.replace(/\n+/g, "</p><p>").replace(/^/, "<p>")}</p></div>
@@ -249,6 +296,7 @@ async function obreLector(id, { mantenContext = false } = {}) {
     })
     .join("");
   lector.fila = focus;
+  $("#b-desa-lector").textContent = desades.has(focus.id) ? t("desada") : t("desa");
   const dlg = $("#lector");
   if (!dlg.open) dlg.showModal();
   if (!mantenContext) $("#torn-actual")?.scrollIntoView({ block: "start" });
@@ -347,7 +395,24 @@ function connecta() {
   $("#f-filtres").addEventListener("change", () => {
     formulariAEstat();
     executa();
+    if (vista === "comparar" && $("#c-resultat").innerHTML) comparar.executa();
   });
+  $("#f-comparar").addEventListener("submit", (e) => {
+    e.preventDefault();
+    comparar.executa().then(escriuURL);
+  });
+  document.querySelectorAll("[role=tab]").forEach((b) => {
+    b.addEventListener("click", () => canviaVista(b.dataset.vista));
+    b.addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!d) return;
+      const i = (VISTES.indexOf(vista) + d + VISTES.length) % VISTES.length;
+      canviaVista(VISTES[i]);
+      $(`#p-${VISTES[i]}`).focus();
+    });
+  });
+  $("#b-desa-lector").addEventListener("click", () =>
+    biblioteques.obreDesa(lector.fila.id, `${lector.fila.nom_sencer ?? lector.fila.orador ?? ""} · ${lector.fila.data}`));
   $("#ordre").addEventListener("change", () => {
     formulariAEstat();
     executa();
@@ -366,6 +431,8 @@ function connecta() {
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-llegir]");
     if (b) obreLector(b.dataset.llegir);
+    const d = e.target.closest("[data-desa]");
+    if (d) biblioteques.obreDesa(d.dataset.desa, d.dataset.qui);
   });
   $("#b-tancar").addEventListener("click", () => $("#lector").close());
   $("#lector").addEventListener("close", tancaLector);
@@ -392,6 +459,9 @@ function connecta() {
   $("#b-llengua").addEventListener("click", () => {
     canviaLlengua(t("llengua_codi"));
     executa({ reinicia: true });
+    comparar?.reomple();
+    if (vista === "comparar" && $("#c-resultat").innerHTML) comparar.executa();
+    if (vista === "biblioteques") biblioteques.pinta();
   });
 }
 
@@ -407,7 +477,7 @@ function mesosEntre(a, b) {
 }
 
 async function inici() {
-  const { lang, llegir } = llegeixURL();
+  const { lang, llegir, vista: v, a, b } = llegeixURL();
   const llengua = lang ?? localStorage.getItem("vr-llengua") ?? (navigator.language?.startsWith("ca") ? "ca" : "ca");
   posaLlengua(llengua);
   connecta();
@@ -429,6 +499,33 @@ async function inici() {
     await base.obre({ url: url.href, sha256: manifest.db.sha256_gz, bytesGz: manifest.db.bytes_gz });
     await ompleDesplegables();
     estatAFormulari();
+    comparar = creaComparar({
+      base,
+      consulta,
+      estatFiltres: () => estat,
+      parelles: manifest.db.normalitzacio,
+      onParaula: (w, g) => {
+        const [tipus, valor] = g.split(":");
+        estat = { ...estat, q: w, persona: "", partit: "", govern: "" };
+        if (tipus === "persona") estat.persona = valor;
+        if (tipus === "partit") estat.partit = valor;
+        if (tipus === "govern") estat.govern = valor;
+        estatAFormulari();
+        canviaVista("cerca");
+        executa();
+      },
+    });
+    await comparar.carrega();
+    comparar.posaGrups(a, b);
+    biblioteques = creaBiblioteques({
+      consulta,
+      versio: () => manifest.dataset.versio,
+      capcalera: (r) => `<div class="fitxa-cap"><span class="fitxa-qui">${nomOrador(r)}</span>${etiquetes(r)}</div>`,
+      avisa,
+      descarrega,
+      onCanvi: marcaDesades,
+    });
+    await biblioteques.refresca();
   } catch (e) {
     console.error(e);
     $("#carrega-text").textContent = `${t("error_carrega")} ${e.message}`;
@@ -437,7 +534,9 @@ async function inici() {
   }
   $("#estat-carrega").hidden = true;
   $("#zona").hidden = false;
+  canviaVista(v ?? "cerca");
   await executa();
+  if (vista === "comparar" && a && b) comparar.executa();
   if (llegir) obreLector(llegir);
 }
 

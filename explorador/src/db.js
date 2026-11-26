@@ -22,5 +22,6 @@ export function creaBase(onProgres) {
   return {
     obre: (opcions) => envia({ tipus: "obre", ...opcions }),
     consulta: (sql, bind = []) => envia({ tipus: "consulta", sql, bind }),
+    compara: (opcions) => envia({ tipus: "compara", ...opcions }),
   };
 }

@@ -32,6 +32,14 @@
     </header>
 
     <main>
+      <nav class="pestanyes" role="tablist" aria-label="Vistes">
+        <button type="button" role="tab" id="p-cerca" data-vista="cerca" aria-selected="true" data-i18n="v_cerca"></button>
+        <button type="button" role="tab" id="p-comparar" data-vista="comparar" aria-selected="false" data-i18n="v_comparar"></button>
+        <button type="button" role="tab" id="p-biblioteques" data-vista="biblioteques" aria-selected="false">
+          <span data-i18n="v_biblioteques"></span> <span id="n-desades" class="comptador"></span>
+        </button>
+      </nav>
+
       <form id="f-cerca" class="cerca" role="search">
         <label for="q" class="cerca-etiqueta" data-i18n="cerca_etiqueta"></label>
         <div class="cerca-fila">
@@ -126,6 +134,64 @@
             <button type="button" id="b-mes" class="boto-secundari" hidden data-i18n="mes_resultats"></button>
           </div>
         </section>
+
+        <section id="vista-comparar" class="vista" role="tabpanel" aria-labelledby="p-comparar" hidden>
+          <h2 data-i18n="c_titol"></h2>
+          <p class="nota-llarga" data-i18n="c_intro"></p>
+          <form id="f-comparar" class="comparar-form">
+            <fieldset class="grup-comp">
+              <legend>A</legend>
+              <select name="tipus_a" aria-label="A">
+                <option value="partit" data-i18n="partit"></option>
+                <option value="persona" data-i18n="persona"></option>
+                <option value="govern" data-i18n="govern"></option>
+              </select>
+              <select name="valor_a" aria-label="A"></select>
+            </fieldset>
+            <fieldset class="grup-comp">
+              <legend>B</legend>
+              <select name="tipus_b" aria-label="B">
+                <option value="partit" data-i18n="partit"></option>
+                <option value="persona" data-i18n="persona"></option>
+                <option value="govern" data-i18n="govern"></option>
+              </select>
+              <select name="valor_b" aria-label="B"></select>
+            </fieldset>
+            <button type="submit" class="boto-primari" data-i18n="c_boto"></button>
+          </form>
+          <p id="c-estat" class="resum" aria-live="polite"></p>
+          <div id="c-resultat" class="comparar-res"></div>
+          <details class="ajuda">
+            <summary data-i18n="c_metode_resum"></summary>
+            <div data-i18n="c_metode"></div>
+          </details>
+        </section>
+
+        <section id="vista-biblioteques" class="vista" role="tabpanel" aria-labelledby="p-biblioteques" hidden>
+          <div class="barra">
+            <h2 data-i18n="b_titol"></h2>
+            <div class="barra-accions">
+              <label class="en-linia"><span data-i18n="b_biblioteca"></span><select id="b-tria"></select></label>
+              <button type="button" id="b-nova" class="boto-text" data-i18n="b_nova"></button>
+              <button type="button" id="b-reanomena" class="boto-text" data-i18n="b_reanomena"></button>
+              <button type="button" id="b-esborra" class="boto-text perill" data-i18n="b_esborra"></button>
+            </div>
+          </div>
+          <p class="nota-llarga" data-i18n="b_intro"></p>
+          <div class="barra">
+            <label class="en-linia"><span data-i18n="b_etiqueta"></span><select id="b-filtre-etiq"></select></label>
+            <div class="grup" role="group" aria-labelledby="t-b-exportar">
+              <span id="t-b-exportar" class="etiqueta-petita" data-i18n="exportar"></span>
+              <button type="button" id="b-exp-csv" class="boto-text">CSV</button>
+              <button type="button" id="b-exp-md" class="boto-text">Markdown</button>
+              <button type="button" id="b-exp-json" class="boto-text">JSON</button>
+              <button type="button" id="b-exp-ris" class="boto-text">RIS</button>
+              <label class="boto-text fitxer"><span data-i18n="b_importa"></span><input type="file" id="b-importa" accept=".json,application/json" /></label>
+            </div>
+          </div>
+          <ol id="b-llista" class="llista"></ol>
+          <p id="b-buit" class="buit" data-i18n="b_buit"></p>
+        </section>
       </div>
     </main>
 
@@ -140,12 +206,30 @@
       <div class="lector-accions">
         <a id="lector-pdf" class="boto-text" target="_blank" rel="noopener" data-i18n="pdf"></a>
         <button type="button" id="b-citar" class="boto-text" data-i18n="citar"></button>
+        <button type="button" id="b-desa-lector" class="boto-text" data-i18n="desa"></button>
       </div>
       <div id="lector-desplaca" class="lector-desplaca">
         <button type="button" id="b-abans" class="boto-secundari petit" data-i18n="anterior"></button>
         <div id="lector-cos" class="lector-cos"></div>
         <button type="button" id="b-despres" class="boto-secundari petit" data-i18n="posterior"></button>
       </div>
+    </dialog>
+
+    <dialog id="desa" aria-labelledby="desa-titol">
+      <form id="f-desa" method="dialog">
+        <h2 id="desa-titol" data-i18n="d_titol"></h2>
+        <p id="desa-qui" class="lector-meta"></p>
+        <label><span data-i18n="b_biblioteca"></span><select name="biblioteca"></select></label>
+        <label id="desa-nova-l" hidden><span data-i18n="d_nom_nova"></span><input name="nova" type="text" maxlength="120" /></label>
+        <label><span data-i18n="d_nota"></span><textarea name="nota" rows="4" maxlength="5000"></textarea></label>
+        <label><span data-i18n="d_etiquetes"></span><input name="etiquetes" type="text" data-i18n-placeholder="d_etiquetes_ph" /></label>
+        <div class="desa-botons">
+          <button type="button" id="d-treu" class="boto-text perill" data-i18n="d_treu" hidden></button>
+          <span class="espai"></span>
+          <button type="button" id="d-cancel" class="boto-secundari" data-i18n="d_cancel"></button>
+          <button type="submit" value="desa" class="boto-primari" data-i18n="d_desa"></button>
+        </div>
+      </form>
     </dialog>
 
     <footer class="peu"><p id="peu"></p></footer>

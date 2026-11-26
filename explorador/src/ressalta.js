@@ -6,6 +6,24 @@ import { plega } from "./consulta.js";
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export { esc };
 
+/** Text sense l'HTML de les taules (48 intervencions tenen taules de l'OCR en HTML). */
+const entitats = (s) =>
+  s.replace(/&#(x?)([0-9a-f]+);/gi, (m, x, n) => {
+    const c = parseInt(n, x ? 16 : 10);
+    return c > 31 && c < 0x110000 ? String.fromCodePoint(c) : m;
+  });
+
+/** Algunes taules de l'OCR porten entitats HTML (&#x27;): es mostren com a caràcters. */
+export const textSenseEntitats = (text) => (text.includes("&#") ? entitats(text) : text);
+
+export const textPla = (text) =>
+  (text = textSenseEntitats(text)).includes("<") ? text.replace(/<\/t[dh]>\s*<t[dh][^>]*>/g, " | ").replace(/<[^>]+>/g, " ").replace(/ {2,}/g, " ") : text;
+
+/** Torna a convertir en HTML les etiquetes de taula d'un text ja escapat (només table/tr/td/th). */
+export const taules = (html) =>
+  html.replace(/&lt;(\/?)(table|tr|td|th)((?:\s+(?:rowspan|colspan)=&quot;\d+&quot;)*)(?:\s+border=1)?&gt;/g,
+    (_, tanca, tag, attrs) => `<${tanca}${tag}${attrs.replace(/&quot;/g, '"')}>`);
+
 /** Paraules del text, amb la posició al text original i la forma plegada. */
 function paraulesDe(text) {
   let pleg = "";

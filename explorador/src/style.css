@@ -200,3 +200,53 @@ dialog#lector[open] { display: flex; flex-direction: column; overflow: hidden; }
   position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%);
   background: var(--tinta); color: var(--paper); padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.9rem;
 }
+
+/* ---- pestanyes */
+.pestanyes { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--linia); margin-bottom: 1.1rem; }
+.pestanyes [role="tab"] {
+  border: 1px solid transparent; border-bottom: 0; background: transparent; color: var(--tinta-2);
+  padding: 0.45rem 1rem; border-radius: 4px 4px 0 0; font: 600 0.95rem var(--sans); margin-bottom: -1px;
+}
+.pestanyes [role="tab"][aria-selected="true"] { color: var(--tinta); border-color: var(--linia); background: var(--paper); }
+.pestanyes [role="tab"]:hover { color: var(--tinta); }
+.comptador { font-weight: 400; color: var(--segell); }
+.vista h2 { margin: 0 0 0.4rem; font-size: 1.3rem; }
+.nota-llarga { color: var(--tinta-2); font-size: 0.92rem; max-width: 70ch; margin: 0 0 1rem; }
+.perill { color: var(--segell); }
+button:disabled { opacity: 0.45; cursor: default; }
+
+/* ---- comparar */
+.comparar-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1.25rem; margin-bottom: 0.75rem; }
+.grup-comp { border: 1px solid var(--linia); border-radius: 4px; padding: 0.4rem 0.6rem 0.6rem; display: flex; gap: 0.4rem; margin: 0; }
+.grup-comp legend { font: 600 0.9rem var(--serif); padding: 0 0.3rem; }
+.grup-comp select { width: auto; max-width: 18rem; }
+.comp-dues { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media (max-width: 700px) { .comp-dues { grid-template-columns: 1fr; } }
+.taula-comp { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.taula-comp caption { text-align: left; font: 600 1rem var(--serif); padding-bottom: 0.4rem; }
+.taula-comp th, .taula-comp td { padding: 0.15rem 0.35rem; border-bottom: 1px solid var(--linia); text-align: right; white-space: nowrap; }
+.taula-comp th[scope="row"], .taula-comp thead th:first-child { text-align: left; }
+.taula-comp thead th { font-size: 0.75rem; color: var(--tinta-2); font-weight: 600; }
+.taula-comp td:nth-child(2) { position: relative; width: 40%; }
+.barra-z { position: absolute; left: 0.35rem; top: 50%; transform: translateY(-50%); height: 0.55rem; width: calc((100% - 3.5rem) * var(--w) / 100); background: var(--c); opacity: 0.75; border-radius: 1px; }
+.taula-comp .boto-text { padding: 0; font-family: var(--serif); font-size: 0.98rem; }
+
+/* ---- biblioteques i desar */
+.nota-usuari { margin: 0.2rem 0 0.4rem; padding: 0.4rem 0.6rem; border-left: 3px solid var(--accent); background: var(--paper-2); font-size: 0.92rem; white-space: pre-wrap; }
+.etiquetes-usuari { margin: 0 0 0.3rem; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.desa.desada { color: var(--segell); }
+.fitxer { position: relative; cursor: pointer; }
+.fitxer input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.fitxer:focus-within { outline: 2px solid var(--segell); }
+dialog#desa { width: min(480px, 94vw); border: 1px solid var(--linia); border-radius: 6px; background: var(--paper); color: var(--tinta); padding: 1.25rem; }
+#f-desa { display: flex; flex-direction: column; gap: 0.7rem; }
+#f-desa h2 { margin: 0; font-size: 1.2rem; }
+#f-desa label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85rem; color: var(--tinta-2); }
+#f-desa input[type="text"], #f-desa textarea {
+  font: 0.95rem var(--sans); color: var(--tinta); background: var(--paper); border: 1px solid var(--linia); border-radius: 4px; padding: 0.4rem;
+}
+.desa-botons { display: flex; align-items: center; gap: 0.5rem; }
+.espai { flex: 1; }
+.torn-text table { border-collapse: collapse; font: 0.8rem var(--sans); margin: 0.5rem 0; display: block; overflow-x: auto; }
+.torn-text td, .torn-text th { border: 1px solid var(--linia); padding: 0.15rem 0.4rem; vertical-align: top; }
+.cos:has(> .filtres[hidden]) { grid-template-columns: 1fr; }

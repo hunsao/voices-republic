@@ -82,7 +82,12 @@ del navegador.
   perquè l'índex treballa amb el text normalitzat.
 - `src/grafic.js`: tendència mensual en SVG, per 1.000 intervencions o en nombres absoluts,
   total o per partit.
-- L'estat de la cerca és a la URL (`?q=…&partit=…&llegir=<id>`): qualsevol vista es pot
+- `src/vista-comparar.js` + `worker.js`: paraules distintives entre dos grups (partit, orador o
+  govern/oposició) amb log-odds i prior de Dirichlet informatiu (Monroe, Colaresi i Quinn 2008).
+  El prior és tot el corpus (només el que es parla, sense presidència). El recompte es fa al worker.
+- `src/biblioteques.js` + `src/vista-biblioteques.js`: biblioteques desades a IndexedDB, amb notes
+  i etiquetes. S'exporten a CSV, Markdown, JSON (que es pot tornar a importar) i RIS.
+- L'estat de la cerca és a la URL (`?q=…&partit=…&llegir=<id>`, `?vista=comparar&a=partit:ERC&b=partit:LR`): qualsevol vista es pot
   compartir.
 
 ## Llicències
