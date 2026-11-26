@@ -1,0 +1,158 @@
+---
+import Base from "../../layouts/Base.astro";
+import Hemicicle from "../../components/Hemicicle.astro";
+import Termes from "../../components/Termes.astro";
+import Cronologia from "../../components/Cronologia.astro";
+import Oradors from "../../components/Oradors.astro";
+import { manifest, fmtNum } from "../../lib/dades.js";
+import { ruta, explorador, arrel } from "../../lib/i18n.js";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "ca" } }, { params: { lang: "en" } }];
+}
+const llengua = Astro.params.lang as "ca" | "en";
+const x = manifest.xifres;
+const milions = new Intl.NumberFormat(llengua === "ca" ? "ca-ES" : "en-GB", { maximumFractionDigits: 2 }).format(x.paraules / 1e6);
+const pct = new Intl.NumberFormat(llengua === "ca" ? "ca-ES" : "en-GB", { maximumFractionDigits: 1 }).format(x.identificades_pct);
+
+const T = {
+  ca: {
+    titol: "Com debatia el Parlament de Catalunya de la República?",
+    descripcio: "Corpus de les intervencions al Parlament de Catalunya (1932–1938): totes les sessions del Diari de Sessions, intervenció per intervenció, amb l'orador i el seu partit.",
+    sub: "Totes les sessions del Diari de Sessions, des de la constitució del Parlament el desembre de 1932 fins a l'última sessió, l'octubre de 1938, dividides en intervencions. Cada intervenció indica qui parla, amb quin partit i, si escau, amb quin càrrec.",
+    xifres: [
+      [fmtNum(x.intervencions, "ca"), "intervencions"],
+      [fmtNum(x.sessions, "ca"), "sessions"],
+      [`${milions} M`, "paraules"],
+      [fmtNum(x.persones, "ca"), "oradors identificats"],
+      [`${pct} %`, "intervencions amb orador identificat"],
+    ],
+    explorar: "Obrir l'explorador",
+    descarregar: "Descarregar les dades",
+    h_hemi: "El Parlament, dia a dia",
+    e_hemi: "Moveu el lliscador per les 259 sessions: el color de cada escó és el partit del diputat en aquella data, i el farciment indica si el partit era al govern.",
+    h_termes: "Quan es va parlar de…?",
+    e_termes: "Alguns dels grans temes de la legislatura, mes a mes. Cada corba és una cerca que podeu obrir, i modificar, a l'explorador.",
+    h_cron: "Sis anys, dues interrupcions",
+    e_cron: "El Parlament va funcionar amb normalitat el 1933 i el 1934. Després dels Fets d'Octubre va quedar suspès fins al febrer de 1936, i durant la guerra només es va reunir de manera esporàdica.",
+    h_oradors: "Qui parla",
+    e_oradors: "Una cambra dominada per ERC en escons, però on la Lliga, a l'oposició, va parlar molt per sobre del seu pes.",
+    h_comenca: "Per on començar",
+    camins: [
+      ["Cerqueu", "L'explorador funciona al navegador: cerca de text complet, filtres per orador, partit i govern, lectura en context i exportació.", "explorador"],
+      ["Analitzeu", "Descarregueu els CSV i el codebook. Hi ha exemples per llegir-los amb R i Python.", "dades"],
+      ["Entengueu-ne les decisions", "Com s'ha fet l'OCR, com s'assigna cada intervenció a una persona i a un partit, i quins límits té.", "metode"],
+    ],
+  },
+  en: {
+    titol: "How did the Parliament of Catalonia debate under the Republic?",
+    descripcio: "A speech corpus of the Parliament of Catalonia (1932–1938): every session of the Diari de Sessions, speech by speech, with the speaker and their party.",
+    sub: "Every session of the Diari de Sessions, from the constitution of the Parliament in December 1932 to its last session in October 1938, split into speeches. Each speech records who speaks, for which party and, where relevant, in which office.",
+    xifres: [
+      [fmtNum(x.intervencions, "en"), "speeches"],
+      [fmtNum(x.sessions, "en"), "sessions"],
+      [`${milions} M`, "words"],
+      [fmtNum(x.persones, "en"), "identified speakers"],
+      [`${pct}%`, "speeches with an identified speaker"],
+    ],
+    explorar: "Open the explorer",
+    descarregar: "Download the data",
+    h_hemi: "The Parliament, day by day",
+    e_hemi: "Move the slider through the 259 sessions: each seat's colour is the member's party on that date, and a filled seat means the party was in government.",
+    h_termes: "When did they talk about…?",
+    e_termes: "Some of the major topics of the legislature, month by month. Each curve is a search you can open, and change, in the explorer.",
+    h_cron: "Six years, two interruptions",
+    e_cron: "The Parliament worked normally in 1933 and 1934. After the events of October 1934 it was suspended until February 1936, and during the war it met only sporadically.",
+    h_oradors: "Who speaks",
+    e_oradors: "A chamber dominated by ERC in seats, but where the Lliga, in opposition, spoke well above its weight.",
+    h_comenca: "Where to start",
+    camins: [
+      ["Search", "The explorer runs in your browser: full-text search, filters by speaker, party and government, reading in context, and export.", "explorador"],
+      ["Analyse", "Download the CSV files and the codebook. There are examples for reading them in R and Python.", "dades"],
+      ["Understand the decisions", "How the OCR was done, how each speech is assigned to a person and a party, and what the limits are.", "metode"],
+    ],
+  },
+}[llengua];
+const enllacCami = (c) => (c === "explorador" ? explorador(llengua) : ruta(llengua, c));
+---
+<Base llengua={llengua} titol={`Voices of the Republic — ${T.titol}`} descripcio={T.descripcio}>
+  <section class="portada">
+    <div class="contenidor">
+      <p class="avantitol">Voices of the Republic · 1932–1938</p>
+      <h1>{T.titol}</h1>
+      <p class="entradeta">{T.sub}</p>
+      <div class="portada-botons">
+        <a class="boto boto-ple" href={explorador(llengua)}>{T.explorar}</a>
+        <a class="boto boto-buit" href={ruta(llengua, "dades")}>{T.descarregar}</a>
+      </div>
+      <dl class="xifres">
+        {T.xifres.map(([v, e]) => <div><dt>{e}</dt><dd>{v}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="seccio" aria-labelledby="h-hemi">
+    <div class="contenidor">
+      <h2 id="h-hemi">{T.h_hemi}</h2>
+      <p class="entradeta">{T.e_hemi}</p>
+      <Hemicicle llengua={llengua} />
+    </div>
+  </section>
+
+  <section class="seccio" aria-labelledby="h-termes">
+    <div class="contenidor">
+      <h2 id="h-termes">{T.h_termes}</h2>
+      <p class="entradeta">{T.e_termes}</p>
+      <Termes llengua={llengua} />
+    </div>
+  </section>
+
+  <section class="seccio" aria-labelledby="h-cron">
+    <div class="contenidor">
+      <h2 id="h-cron">{T.h_cron}</h2>
+      <p class="entradeta">{T.e_cron}</p>
+      <Cronologia llengua={llengua} />
+    </div>
+  </section>
+
+  <section class="seccio" aria-labelledby="h-oradors">
+    <div class="contenidor">
+      <h2 id="h-oradors">{T.h_oradors}</h2>
+      <p class="entradeta">{T.e_oradors}</p>
+      <Oradors llengua={llengua} />
+    </div>
+  </section>
+
+  <section class="seccio" aria-labelledby="h-comenca">
+    <div class="contenidor">
+      <h2 id="h-comenca">{T.h_comenca}</h2>
+      <ul class="camins">
+        {T.camins.map(([h, p, c], i) => (
+          <li>
+            <span class="cami-n">{i + 1}</span>
+            <h3><a href={enllacCami(c)}>{h} →</a></h3>
+            <p>{p}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .portada { padding: 3.5rem 0 3rem; }
+  .avantitol { font: 600 0.8rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--segell); margin: 0 0 0.75rem; }
+  .portada h1 { font-size: clamp(2.1rem, 5.5vw, 3.6rem); margin: 0 0 1rem; max-width: 20ch; }
+  .portada-botons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 2.5rem; }
+  .xifres { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 0; border-top: 1px solid var(--tinta); padding-top: 1rem; }
+  .xifres div { display: flex; flex-direction: column-reverse; }
+  .xifres dd { margin: 0; font: 600 clamp(1.6rem, 3.5vw, 2.3rem)/1.1 var(--serif); }
+  .xifres dt { font-size: 0.85rem; color: var(--tinta-2); }
+  .camins { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+  .camins li { border-top: 3px solid var(--tinta); padding-top: 0.75rem; }
+  .cami-n { font: 600 0.8rem var(--mono); color: var(--segell); }
+  .camins h3 { margin: 0.3rem 0; }
+  .camins h3 a { color: var(--tinta); text-decoration: none; }
+  .camins h3 a:hover { color: var(--segell); }
+  .camins p { margin: 0; font-size: 0.95rem; color: var(--tinta-2); }
+</style>

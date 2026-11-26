@@ -1,0 +1,96 @@
+---
+import "@fontsource/source-serif-4/400.css";
+import "@fontsource/source-serif-4/600.css";
+import "@fontsource/source-serif-4/400-italic.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "../styles/global.css";
+import { t, ruta, explorador, REPO } from "../lib/i18n.js";
+
+interface Props {
+  llengua: "ca" | "en";
+  titol: string;
+  descripcio: string;
+  pagina?: "" | "metode" | "dades" | "cita";
+}
+const { llengua, titol, descripcio, pagina = "" } = Astro.props;
+const altra = llengua === "ca" ? "en" : "ca";
+const nav = [
+  ["", t(llengua, "nav_inici")],
+  ["metode", t(llengua, "nav_metode")],
+  ["dades", t(llengua, "nav_dades")],
+  ["cita", t(llengua, "nav_cita")],
+];
+const titolComplet = pagina ? `${titol} · ${t(llengua, "lloc")}` : titol;
+---
+<!doctype html>
+<html lang={llengua} data-tema="clar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titolComplet}</title>
+    <meta name="description" content={descripcio} />
+    <link rel="alternate" hreflang={altra} href={ruta(altra, pagina)} />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231f3a5f'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='19' font-weight='700' text-anchor='middle' fill='%23f7f3ea'%3EV%3C/text%3E%3C/svg%3E" />
+    <script is:inline>
+      (() => {
+        const t = localStorage.getItem("vr-tema") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "fosc" : "clar");
+        document.documentElement.dataset.tema = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="salta" href="#contingut">{t(llengua, "salta")}</a>
+    <header class="cap">
+      <div class="contenidor">
+        <a class="marca" href={ruta(llengua)}>
+          <strong>{t(llengua, "lloc")}</strong>
+          <span>{t(llengua, "lloc_sub")}</span>
+        </a>
+        <nav class="nav" aria-label={llengua === "ca" ? "Principal" : "Main"}>
+          {nav.map(([p, nom]) => (
+            <a href={ruta(llengua, p)} aria-current={p === pagina ? "page" : undefined}>{nom}</a>
+          ))}
+          <a class="destacat" href={explorador(llengua)}>{t(llengua, "nav_explorador")} →</a>
+        </nav>
+        <div class="cap-accions">
+          <a class="boto-text" href={ruta(altra, pagina)} hreflang={altra} lang={altra}>{t(llengua, "altra_llengua")}</a>
+          <button type="button" class="boto-icona" id="b-tema" title={t(llengua, "tema")} aria-label={t(llengua, "tema")}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="contingut">
+      <slot />
+    </main>
+
+    <footer class="peu">
+      <div class="contenidor">
+        <div>
+          <h2>{t(llengua, "peu_equip")}</h2>
+          <p><a href="https://www.tonirodon.cat">Toni Rodon</a> · <a href="https://hunsao.github.io/portfolio/">David Carbonell</a></p>
+          <p>Universitat Pompeu Fabra</p>
+        </div>
+        <div>
+          <h2>{t(llengua, "peu_projecte")}</h2>
+          <p set:html={t(llengua, "peu_projecte_text")} />
+        </div>
+        <div>
+          <p>{t(llengua, "peu_llicencia")}</p>
+          <p><a href={`${REPO}/issues`}>{t(llengua, "peu_errades")}</a></p>
+          <p>{t(llengua, "peu_privacitat")}</p>
+        </div>
+      </div>
+    </footer>
+    <script>
+      document.getElementById("b-tema")?.addEventListener("click", () => {
+        const tema = document.documentElement.dataset.tema === "fosc" ? "clar" : "fosc";
+        document.documentElement.dataset.tema = tema;
+        localStorage.setItem("vr-tema", tema);
+      });
+    </script>
+  </body>
+</html>

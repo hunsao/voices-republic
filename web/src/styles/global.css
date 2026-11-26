@@ -1,0 +1,123 @@
+/* Identitat «premsa republicana». Els mateixos tokens que l'explorador (explorador/src/style.css). */
+:root {
+  --paper: #f7f3ea;
+  --paper-2: #efe8d8;
+  --tinta: #1b1a17;
+  --tinta-2: #55514a;
+  --linia: #d8cfbb;
+  --accent: #1f3a5f;
+  --segell: #a3271f;
+  --marca: #f2d98a;
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --ample: 1120px;
+  color-scheme: light;
+}
+[data-tema="fosc"] {
+  --paper: #15161a;
+  --paper-2: #1e2026;
+  --tinta: #ebe6da;
+  --tinta-2: #a9a397;
+  --linia: #34363d;
+  --accent: #8fb0dc;
+  --segell: #e07a6f;
+  --marca: #6b5a1e;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--tinta); scroll-behavior: smooth; }
+body { margin: 0; font: 17px/1.6 var(--sans); min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; }
+h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin: 0 0 0.5rem; }
+h3 { font-size: 1.2rem; margin: 1.6rem 0 0.4rem; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--segell); }
+code { font: 0.88em var(--mono); background: var(--paper-2); padding: 0 0.25em; border-radius: 3px; }
+pre { font: 0.85rem/1.5 var(--mono); background: var(--paper-2); padding: 0.9rem 1rem; border-radius: 4px; overflow-x: auto; border: 1px solid var(--linia); }
+pre code { background: none; padding: 0; }
+:focus-visible { outline: 2px solid var(--segell); outline-offset: 2px; }
+[hidden] { display: none !important; }
+table { border-collapse: collapse; }
+
+.salta { position: absolute; left: -999px; }
+.salta:focus { left: 1rem; top: 1rem; background: var(--paper); padding: 0.5rem; z-index: 10; }
+.contenidor { width: min(var(--ample), 100%); margin: 0 auto; padding: 0 1.25rem; }
+.estret { max-width: 72ch; }
+.seccio { padding: 3rem 0; border-top: 1px solid var(--linia); }
+.entradeta { font: italic 1.15rem/1.5 var(--serif); color: var(--tinta-2); margin: 0 0 1.5rem; max-width: 65ch; }
+.nota { font-size: 0.85rem; color: var(--tinta-2); }
+
+/* ---- capçalera */
+.cap { border-bottom: 3px double var(--tinta); }
+.cap .contenidor { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding-top: 0.9rem; padding-bottom: 0.7rem; }
+.marca { text-decoration: none; color: var(--tinta); display: flex; flex-direction: column; line-height: 1.1; }
+.marca strong { font: 600 1.35rem var(--serif); letter-spacing: 0.01em; }
+.marca span { font: italic 0.85rem var(--serif); color: var(--tinta-2); }
+.nav { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin-left: auto; font-size: 0.95rem; }
+.nav a { color: var(--tinta); text-decoration: none; padding: 0.2rem 0; border-bottom: 2px solid transparent; }
+.nav a:hover, .nav a[aria-current="page"] { border-bottom-color: var(--segell); color: var(--tinta); }
+.nav a.destacat { color: var(--accent); font-weight: 600; }
+.cap-accions { display: flex; gap: 0.4rem; align-items: center; }
+.boto-icona, .boto-text {
+  font: inherit; cursor: pointer; background: transparent; color: var(--tinta);
+  border: 1px solid var(--linia); border-radius: 4px;
+}
+.boto-icona { width: 2.1rem; height: 2.1rem; display: inline-grid; place-items: center; padding: 0; }
+.boto-text { border-color: transparent; color: var(--accent); text-decoration: underline; padding: 0.2rem 0.4rem; font-size: 0.92rem; }
+.boto-icona:hover, .boto-text:hover { background: var(--paper-2); }
+
+.boto {
+  display: inline-block; padding: 0.65rem 1.3rem; border-radius: 4px; font-weight: 600; text-decoration: none;
+  border: 1px solid var(--accent);
+}
+.boto-ple { background: var(--accent); color: var(--paper); }
+.boto-ple:hover { color: var(--paper); filter: brightness(1.12); }
+.boto-buit { color: var(--accent); }
+.boto-buit:hover { background: var(--paper-2); }
+
+.avis-esborrany { background: var(--paper-2); border-left: 4px solid var(--segell); padding: 0.6rem 1rem; font-size: 0.9rem; margin: 1rem 0; }
+
+/* ---- etiqueta de partit (mai només color) */
+.partit {
+  display: inline-flex; align-items: center; gap: 0.3rem; font: 600 0.75rem var(--mono);
+  border: 1px solid var(--linia); border-radius: 3px; padding: 0.05rem 0.35rem; white-space: nowrap;
+}
+.partit::before { content: ""; width: 0.65rem; height: 0.65rem; border-radius: 2px; background: var(--c); }
+
+/* ---- peu */
+.peu { border-top: 3px double var(--tinta); margin-top: 3rem; padding: 2rem 0; font-size: 0.88rem; color: var(--tinta-2); }
+.peu .contenidor { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
+.peu h2 { font-size: 1rem; margin: 0 0 0.4rem; color: var(--tinta); }
+.peu p { margin: 0 0 0.4rem; }
+
+/* ---- taules de dades */
+.taula { width: 100%; font-size: 0.9rem; }
+.taula th, .taula td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--linia); vertical-align: top; }
+.taula thead th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--tinta-2); }
+.taula td.num, .taula th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.desplacable { overflow-x: auto; }
+
+/* ---- gràfics SVG */
+.grafic-barres { width: 100%; height: auto; display: block; font-family: var(--sans); }
+.g-reixa { stroke: var(--linia); stroke-width: 1; }
+.g-eix { font-size: 11px; fill: var(--tinta-2); }
+.g-nota { font-size: 11px; fill: var(--tinta-2); font-style: italic; }
+.g-titol { font-size: 12px; font-weight: 600; fill: var(--tinta); }
+.g-etiq { font-size: 11px; fill: var(--paper); }
+.g-suspensio { fill: var(--paper-2); }
+.g-barra { fill: var(--accent); }
+.g-gov { fill: var(--accent); opacity: 0.85; stroke: var(--paper); stroke-width: 1; }
+.g-gov-b { opacity: 0.55; }
+.g-pres { fill: var(--segell); opacity: 0.85; stroke: var(--paper); stroke-width: 1; }
+.g-pres-b { opacity: 0.6; }
+
+/* ---- pàgines de text */
+.pagina { padding-top: 2.5rem; }
+  .pagina h1 { font-size: clamp(2rem, 4.5vw, 3rem); margin: 0 0 0.5rem; }
+  .pagina h2 { font-size: 1.45rem; margin: 2.2rem 0 0.5rem; }
+  .pagina li { margin: 0.3rem 0; }
+  .passos > li { margin: 0.8rem 0; }
+  .mes-info { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--linia); }

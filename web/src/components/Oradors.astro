@@ -1,0 +1,100 @@
+---
+// Qui parla: oradors amb més paraules (sense presidir) i pes de cada partit en paraules i en escons.
+import { ginys, partits, fmtNum } from "../lib/dades.js";
+import { colorPartit } from "../lib/partits.js";
+import { explorador } from "../lib/i18n.js";
+interface Props { llengua: "ca" | "en" }
+const { llengua } = Astro.props;
+const o = ginys.oradors;
+const T = {
+  ca: {
+    oradors: "Els quinze oradors amb més paraules",
+    oradors_nota: (nom, n) => `Sense comptar les paraules dites presidint la sessió. ${nom} en té ${n} més presidint.`,
+    partits: "Paraules i escons per partit",
+    partits_nota: "Paraules segons el partit a la data de la intervenció, sense presidència, ni lectures, ni capçaleres sense orador. Escons: diputats de cada partit a la Relació de diputats (83).",
+    paraules: "paraules",
+    pct_paraules: "% paraules",
+    pct_escons: "% escons",
+    partit: "Partit",
+  },
+  en: {
+    oradors: "The fifteen speakers with the most words",
+    oradors_nota: (nom, n) => `Words spoken while chairing the session are not counted. ${nom} has ${n} more as chair.`,
+    partits: "Words and seats by party",
+    partits_nota: "Words by the speaker's party on the date of the speech, leaving out the chair, readings and headers without a speaker. Seats: members of each party in the Parliament's list of members (83).",
+    paraules: "words",
+    pct_paraules: "% words",
+    pct_escons: "% seats",
+    partit: "Party",
+  },
+}[llengua];
+
+const top = [...o.persones].sort((a, b) => b.paraules_sense_presidencia - a.paraules_sense_presidencia).slice(0, 15);
+const maxP = top[0].paraules_sense_presidencia;
+const presideix = [...o.persones].sort((a, b) => (b.paraules - b.paraules_sense_presidencia) - (a.paraules - a.paraules_sense_presidencia))[0];
+// Partits del 1932 (amb escons) + els que apareixen després (PNRE, PSUC).
+const totalParaules = o.partits.reduce((s, p) => s + p.paraules, 0);
+const totalEscons = o.partits.reduce((s, p) => s + (p.diputats_fullet ?? 0), 0);
+const files = o.partits
+  .filter((p) => p.paraules > 0 || p.diputats_fullet > 0)
+  .map((p) => ({ ...p, pp: (100 * p.paraules) / totalParaules, pe: (100 * (p.diputats_fullet ?? 0)) / totalEscons }));
+const pct = (v) => new Intl.NumberFormat(llengua === "ca" ? "ca-ES" : "en-GB", { maximumFractionDigits: 1 }).format(v);
+const maxPct = Math.max(...files.map((f) => Math.max(f.pp, f.pe)));
+---
+<div class="oradors">
+  <figure>
+    <figcaption><h3>{T.oradors}</h3></figcaption>
+    <ol class="rank">
+      {top.map((p) => {
+        return (
+          <li>
+            <a class="rank-nom" href={explorador(llengua, { persona: p.id, ordre: "llargada" })}>{p.nom}</a>
+            <span class="partit" style={`--c:${colorPartit(p.party)}`}>{p.party}</span>
+            <span class="rank-barra" style={`--w:${(100 * p.paraules_sense_presidencia) / maxP}%; --c:${colorPartit(p.party)}`}></span>
+            <span class="rank-n">{fmtNum(p.paraules_sense_presidencia, llengua)}</span>
+          </li>
+        );
+      })}
+    </ol>
+    <p class="nota">{T.oradors_nota(presideix.nom, fmtNum(presideix.paraules - presideix.paraules_sense_presidencia, llengua))}</p>
+  </figure>
+  <figure>
+    <figcaption><h3>{T.partits}</h3></figcaption>
+    <table class="taula taula-partits">
+      <thead><tr><th scope="col">{T.partit}</th><th scope="col" class="num">{T.pct_paraules}</th><th scope="col" class="num">{T.pct_escons}</th><th scope="col"><span class="visualment-amagat">%</span></th></tr></thead>
+      <tbody>
+        {files.map((f) => (
+          <tr>
+            <th scope="row"><span class="partit" style={`--c:${colorPartit(f.sigla)}`} title={partits[f.sigla]?.nom}>{f.sigla}</span></th>
+            <td class="num">{pct(f.pp)}</td>
+            <td class="num">{pct(f.pe)}</td>
+            <td class="barres-doble" aria-hidden="true">
+              <span class="b-par" style={`--w:${(100 * f.pp) / maxPct}%; --c:${colorPartit(f.sigla)}`}></span>
+              <span class="b-esc" style={`--w:${(100 * f.pe) / maxPct}%`}></span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="nota">{T.partits_nota}</p>
+  </figure>
+</div>
+
+<style>
+  .oradors { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+  @media (max-width: 860px) { .oradors { grid-template-columns: 1fr; } }
+  figure { margin: 0; }
+  figcaption h3 { margin-top: 0; }
+  .rank { list-style: none; margin: 0; padding: 0; counter-reset: r; }
+  .rank li { display: grid; grid-template-columns: 1.6rem minmax(0, 13rem) 3.6rem 1fr 4.5rem; align-items: center; gap: 0.4rem; font-size: 0.88rem; padding: 0.15rem 0; counter-increment: r; }
+  .rank li::before { content: counter(r); color: var(--tinta-2); font: 0.8rem var(--mono); text-align: right; }
+  .rank-nom { color: var(--tinta); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--serif); }
+  .rank-barra { height: 0.6rem; width: var(--w); background: var(--c); border-radius: 1px; }
+  .rank-n { text-align: right; font-variant-numeric: tabular-nums; color: var(--tinta-2); }
+  @media (max-width: 520px) { .rank li { grid-template-columns: 1.4rem 1fr 3.4rem 4.2rem; } .rank-barra { display: none; } }
+  .barres-doble { width: 45%; }
+  .barres-doble span { display: block; height: 0.45rem; width: var(--w); margin: 0.12rem 0; border-radius: 1px; }
+  .b-par { background: var(--c); }
+  .b-esc { background: transparent; border: 1px solid var(--tinta-2); height: 0.4rem !important; }
+  .visualment-amagat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>

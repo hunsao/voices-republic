@@ -1,0 +1,87 @@
+---
+import Base from "../../layouts/Base.astro";
+import { manifest } from "../../lib/dades.js";
+import { t, arrel } from "../../lib/i18n.js";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "ca" } }, { params: { lang: "en" } }];
+}
+const llengua = Astro.params.lang as "ca" | "en";
+const ca = llengua === "ca";
+const v = manifest.dataset.versio;
+const doi = manifest.dataset.doi; // null fins que hi hagi DOI
+const titol = "Voices of the Republic: A Speech Corpus of the Parliament of Catalonia (1932–1938)";
+const any = "2026";
+const enllac = doi ? `https://doi.org/${doi}` : "https://doi.org/[DOI pending]";
+
+const text = `Rodon, Toni, and David Carbonell. ${any}. ${titol}. Version ${v}. VEARLYDEM Project, Universitat Pompeu Fabra. [Repository]. ${enllac}.`;
+const bibtex = `@misc{rodon_carbonell_${any}_voices,
+  author    = {Rodon, Toni and Carbonell, David},
+  title     = {{${titol.replace("–", "--")}}},
+  year      = {${any}},
+  version   = {${v}},
+  publisher = {VEARLYDEM Project, Universitat Pompeu Fabra},
+  note      = {Dataset},
+  doi       = {${doi ?? "DOI pending"}}
+}`;
+const ris = `TY  - DATA
+AU  - Rodon, Toni
+AU  - Carbonell, David
+TI  - ${titol}
+PY  - ${any}
+ET  - ${v}
+PB  - VEARLYDEM Project, Universitat Pompeu Fabra
+DO  - ${doi ?? "DOI pending"}
+ER  - `;
+const formats = [
+  ["text", ca ? "Text" : "Text", text],
+  ["bibtex", "BibTeX", bibtex],
+  ["ris", "RIS", ris],
+];
+---
+<Base llengua={llengua} pagina="cita" titol={ca ? "Cita" : "Cite"}
+  descripcio={ca ? "Com citar el corpus Voices of the Republic." : "How to cite the Voices of the Republic corpus."}>
+  <article class="contenidor estret pagina">
+    <h1>{ca ? "Com citar-lo" : "How to cite"}</h1>
+    <p class="avis-esborrany">{t(llengua, "esborrany")}</p>
+    <p class="entradeta">{ca
+      ? "Si feu servir el corpus, l'explorador o les taules de referència, citeu el dataset:"
+      : "If you use the corpus, the explorer or the reference tables, please cite the dataset:"}</p>
+    {formats.map(([id, nom, contingut]) => (
+      <section class="format">
+        <div class="format-cap">
+          <h2>{nom}</h2>
+          <button type="button" class="boto-text" data-copia={id} data-fet={ca ? "Copiat" : "Copied"}>{ca ? "Copia" : "Copy"}</button>
+        </div>
+        <pre id={`cita-${id}`}><code>{contingut}</code></pre>
+      </section>
+    ))}
+    <p>{ca ? "També en format " : "Also as "}<a href={arrel("descarrega/CITATION.cff")}>CITATION.cff</a>.</p>
+    <h2>{ca ? "Les intervencions" : "Individual speeches"}</h2>
+    <p>{ca
+      ? "Per citar una intervenció concreta, el lector de l'explorador dona la referència al Diari de Sessions (sessió, data i pàgina) i l'enllaç a la pàgina del PDF original del Parlament."
+      : "To cite a particular speech, the explorer's reader gives the reference to the Diari de Sessions (session, date and page) and the link to the page of the Parliament's original PDF."}</p>
+  </article>
+</Base>
+
+<script>
+  document.querySelectorAll("[data-copia]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      const text = document.getElementById(`cita-${b.dataset.copia}`).textContent;
+      const abans = b.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        b.textContent = b.dataset.fet;
+        setTimeout(() => (b.textContent = abans), 1800);
+      } catch {
+        /* sense porta-retalls: el text es pot seleccionar a mà */
+      }
+    }));
+</script>
+
+<style>
+  .format { margin: 1.25rem 0; }
+  .format-cap { display: flex; align-items: baseline; justify-content: space-between; }
+  .format h2 { font-size: 1.05rem; margin: 0 0 0.3rem; }
+  .format pre { white-space: pre-wrap; }
+</style>

@@ -1,0 +1,19 @@
+---
+// Arrel: redirigeix a la llengua del navegador (català per defecte).
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <title>Voices of the Republic</title>
+    <meta http-equiv="refresh" content={`0; url=${base}ca/`} />
+    <script is:inline define:vars={{ base }}>
+      const l = (navigator.languages ?? [navigator.language]).find((x) => /^(ca|es|en)/.test(x)) ?? "ca";
+      location.replace(`${base}${/^en/.test(l) ? "en" : "ca"}/`);
+    </script>
+  </head>
+  <body>
+    <p><a href={`${base}ca/`}>Català</a> · <a href={`${base}en/`}>English</a></p>
+  </body>
+</html>

@@ -1,0 +1,170 @@
+---
+// Hemicicle amb lliscador de data: partit de cada diputat (canvis_partit) i partits al govern (governs).
+import { ginys, partits } from "../lib/dades.js";
+import { COLORS, ORDRE } from "../lib/partits.js";
+interface Props { llengua: "ca" | "en" }
+const { llengua } = Astro.props;
+const h = ginys.hemicicle;
+
+// Escons en semicercle: 5 files, escons per fila proporcionals al radi, ordenats per angle.
+function escons(n, files = 5) {
+  const radis = Array.from({ length: files }, (_, i) => 0.42 + (0.58 * i) / (files - 1));
+  const suma = radis.reduce((a, b) => a + b, 0);
+  const per = radis.map((r) => Math.round((n * r) / suma));
+  per[files - 1] += n - per.reduce((a, b) => a + b, 0);
+  const pts = [];
+  radis.forEach((r, i) => {
+    const k = per[i];
+    for (let j = 0; j < k; j++) {
+      const a = Math.PI * (1 - (k === 1 ? 0.5 : j / (k - 1)));
+      pts.push({ x: +(r * Math.cos(a) * 200).toFixed(2), y: +(-r * Math.sin(a) * 200).toFixed(2), a, r });
+    }
+  });
+  return pts.sort((p, q) => q.a - p.a || p.r - q.r);
+}
+const seients = escons(h.diputats.length);
+
+const T = {
+  ca: {
+    data: "Data",
+    govern: "Govern",
+    sense_govern: "Sense govern a les dades",
+    president: "President de la Generalitat",
+    ple: "Escó ple: partit al govern. Escó buit: oposició.",
+    nota: "Els 83 diputats de la Relació de diputats del Parlament, amb el partit que tenien a cada data. No s'hi descompten morts, renúncies ni substitucions.",
+    moments: "Moments",
+    m: ["Constitució", "Neix el PNRE", "Govern Companys", "Tornada del Parlament", "El Parlament en guerra"],
+    diputats: "diputats",
+    al_govern: "al govern",
+  },
+  en: {
+    data: "Date",
+    govern: "Government",
+    sense_govern: "No government in the data",
+    president: "President of the Generalitat",
+    ple: "Filled seat: party in government. Hollow seat: opposition.",
+    nota: "The 83 members in the Parliament's list of members, with their party on each date. Deaths, resignations and substitutions are not accounted for.",
+    moments: "Moments",
+    m: ["Constitution", "The PNRE is born", "Companys government", "Parliament returns", "Parliament at war"],
+    diputats: "members",
+    al_govern: "in government",
+  },
+}[llengua];
+
+// Moments clau: primera sessió a partir de cada data.
+const dataMoments = ["1932-12-06", "1933-10-10", "1934-01-03", "1936-03-01", "1937-01-01"];
+const moments = dataMoments.map((d, i) => ({ i: h.sessions.findIndex((s) => s >= d), nom: T.m[i] }));
+
+const dades = {
+  diputats: h.diputats.map((d) => ({ nom: d.nom, party: d.party, circ: d.circumscripcio })),
+  canvis: h.canvis,
+  governs: h.governs.filter((g) => g.partits.length),
+  sessions: h.sessions,
+  seients,
+  ordre: ORDRE,
+  colors: COLORS,
+  noms: Object.fromEntries(Object.values(partits).map((p) => [p.sigla, p.nom])),
+  T,
+  llengua,
+};
+---
+<div class="hemicicle" data-hemicicle>
+  <div class="hemi-grafic">
+    <svg viewBox="-215 -215 430 230" role="img" aria-labelledby="hemi-resum">
+      {seients.map((s, i) => (
+        <circle r="9.5" class="esco" data-i={i} style={`transform: translate(${s.x}px, ${s.y}px)`} />
+      ))}
+    </svg>
+    <p class="hemi-data" aria-live="polite"><span data-data></span></p>
+  </div>
+  <div class="hemi-controls">
+    <label class="hemi-lliscador">
+      <span>{T.data}</span>
+      <input type="range" min="0" max={h.sessions.length - 1} value="0" step="1" data-lliscador />
+    </label>
+    <div class="hemi-moments" role="group" aria-label={T.moments}>
+      {moments.map((m) => <button type="button" class="moment" data-moment={m.i}>{m.nom}</button>)}
+    </div>
+    <p class="hemi-govern"><strong>{T.govern}:</strong> <span data-govern></span></p>
+    <ul class="hemi-llegenda" id="hemi-resum" data-llegenda></ul>
+    <p class="nota">{T.ple}</p>
+    <p class="nota">{T.nota}</p>
+  </div>
+  <script type="application/json" data-dades set:html={JSON.stringify(dades)} />
+</div>
+
+<script>
+  for (const arrel of document.querySelectorAll("[data-hemicicle]")) {
+    const D = JSON.parse(arrel.querySelector("[data-dades]").textContent);
+    const cercles = [...arrel.querySelectorAll(".esco")];
+    const lliscador = arrel.querySelector("[data-lliscador]");
+    const fmt = new Intl.DateTimeFormat(D.llengua === "ca" ? "ca-ES" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+    const ordre = (p) => (D.ordre.indexOf(p) + 100) % 100;
+
+    function partitA(nom, party, data) {
+      let p = party;
+      for (const c of D.canvis) if (c.nom === nom && c.data <= data) p = c.party;
+      return p;
+    }
+
+    function pinta(i) {
+      const data = D.sessions[i];
+      const govern = D.governs.find((g) => g.inici <= data && data <= g.fi);
+      const alGovern = new Set(govern?.partits ?? []);
+      const dips = D.diputats
+        .map((d) => ({ ...d, p: partitA(d.nom, d.party, data) }))
+        .sort((a, b) => ordre(a.p) - ordre(b.p) || a.nom.localeCompare(b.nom));
+      dips.forEach((d, k) => {
+        const c = cercles[k];
+        const s = D.seients[k];
+        const color = D.colors[d.p] ?? "#8a8780";
+        c.style.transform = `translate(${s.x}px, ${s.y}px)`;
+        c.style.setProperty("--c", color);
+        c.classList.toggle("govern", alGovern.has(d.p));
+        c.innerHTML = `<title>${d.nom} (${d.p}) · ${d.circ}</title>`;
+      });
+      arrel.querySelector("[data-data]").textContent = fmt.format(new Date(`${data}T12:00:00`));
+      arrel.querySelector("[data-govern]").textContent = govern
+        ? `${govern.govern}${govern.president ? ` · ${govern.president}` : ""}`
+        : D.T.sense_govern;
+      const compte = new Map();
+      for (const d of dips) compte.set(d.p, (compte.get(d.p) ?? 0) + 1);
+      arrel.querySelector("[data-llegenda]").innerHTML = [...compte]
+        .map(([p, n]) => `<li><span class="partit${alGovern.has(p) ? " ple" : ""}" style="--c:${D.colors[p] ?? "#8a8780"}" title="${D.noms[p] ?? p}">${p}</span> ${n}${alGovern.has(p) ? ` · ${D.T.al_govern}` : ""}</li>`)
+        .join("");
+      lliscador.setAttribute("aria-valuetext", `${fmt.format(new Date(`${data}T12:00:00`))}: ${govern?.govern ?? D.T.sense_govern}`);
+      arrel.querySelectorAll("[data-moment]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.moment) === i)));
+    }
+
+    lliscador.addEventListener("input", () => pinta(Number(lliscador.value)));
+    arrel.querySelectorAll("[data-moment]").forEach((b) =>
+      b.addEventListener("click", () => {
+        lliscador.value = b.dataset.moment;
+        pinta(Number(b.dataset.moment));
+      }));
+    // Comença al govern Companys (primer govern de coalició), més representatiu que la constitució.
+    const inicial = Number(arrel.querySelectorAll("[data-moment]")[2]?.dataset.moment ?? 0);
+    lliscador.value = String(inicial);
+    pinta(inicial);
+  }
+</script>
+
+<style>
+  .hemicicle { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+  @media (max-width: 820px) { .hemicicle { grid-template-columns: 1fr; } }
+  .hemi-grafic svg { width: 100%; height: auto; display: block; }
+  .esco { fill: var(--paper); stroke: var(--c, #8a8780); stroke-width: 3; transition: transform 0.7s ease, fill 0.4s, stroke 0.4s; }
+  .esco.govern { fill: var(--c, #8a8780); }
+  @media (prefers-reduced-motion: reduce) { .esco { transition: none; } }
+  .hemi-data { text-align: center; font: 600 1.4rem var(--serif); margin: -0.5rem 0 0; }
+  .hemi-lliscador { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85rem; color: var(--tinta-2); }
+  .hemi-lliscador input { width: 100%; accent-color: var(--segell); }
+  .hemi-moments { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.6rem 0; }
+  .moment { font: 0.82rem var(--sans); border: 1px solid var(--linia); background: transparent; color: var(--tinta); border-radius: 999px; padding: 0.2rem 0.7rem; cursor: pointer; }
+  .moment[aria-pressed="true"] { background: var(--tinta); color: var(--paper); border-color: var(--tinta); }
+  .hemi-govern { margin: 0.4rem 0; }
+  .hemi-llegenda { list-style: none; padding: 0; margin: 0.6rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.3rem; font-size: 0.9rem; }
+  .hemi-llegenda :global(.partit) { background: var(--paper); }
+  .hemi-llegenda :global(.partit.ple)::before { box-shadow: none; }
+  .hemi-llegenda :global(.partit:not(.ple))::before { background: transparent; border: 2px solid var(--c); }
+</style>

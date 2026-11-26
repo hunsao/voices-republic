@@ -1,0 +1,88 @@
+---
+// Cronologia: sessions per mes, governs i presidents del Parlament. SVG generat en el build.
+import { ginys } from "../lib/dades.js";
+import { SUSPENSIO } from "../lib/barres.js";
+interface Props { llengua: "ca" | "en" }
+const { llengua } = Astro.props;
+const c = ginys.cronologia;
+const T = {
+  ca: { sessions: "Sessions per mes", governs: "Governs", presidents: "Presidència del Parlament", suspensio: "Parlament suspès", etiqueta: "Cronologia: sessions per mes, governs i presidents del Parlament, 1932–1938", nota: "Els governs surten de governs.csv. No hi ha sessions el 1935, ni entre juliol de 1936 i agost de 1937." },
+  en: { sessions: "Sessions per month", governs: "Governments", presidents: "Speaker of Parliament", suspensio: "Parliament suspended", etiqueta: "Timeline: sessions per month, governments and Speakers of Parliament, 1932–1938", nota: "Governments come from governs.csv. There are no sessions in 1935, nor between July 1936 and August 1937." },
+}[llengua];
+
+const W = 900, ML = 46, MR = 8;
+const n = c.mesos.length;
+const bw = (W - ML - MR) / n;
+const xMes = (m) => {
+  const i = c.mesos.indexOf(m);
+  return i < 0 ? (m < c.mesos[0] ? ML : W - MR) : ML + i * bw;
+};
+// Posició d'una data dins el mes (fracció del mes).
+const xData = (d) => {
+  const m = d.slice(0, 7);
+  if (m < c.mesos[0]) return ML;
+  if (m > c.mesos[n - 1]) return W - MR;
+  const dia = Number(d.slice(8, 10));
+  return xMes(m) + (bw * (dia - 1)) / 31;
+};
+const maxS = Math.max(...c.sessions);
+const HB = 80, TOP = 22;
+const yB = (v) => TOP + HB * (1 - v / maxS);
+const YG = TOP + HB + 34, HG = 26;
+const YP = YG + HG + 30, HP = 20;
+const H = YP + HP + 26;
+const s0 = c.mesos.indexOf(SUSPENSIO[0]), s1 = c.mesos.indexOf(SUSPENSIO[1]);
+const governs = c.governs.filter((g) => g.govern !== "Suspensió");
+const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+const fmt = (d) => new Intl.DateTimeFormat(llengua === "ca" ? "ca-ES" : "en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${d}T12:00:00`));
+const curt = (nom) => nom.split(" i ")[0];
+---
+<figure class="cronologia">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={T.etiqueta}>
+    {s0 >= 0 && <rect x={ML + s0 * bw} y={TOP - 6} width={(s1 - s0 + 1) * bw} height={H - TOP - 18} class="g-suspensio" />}
+    {s0 >= 0 && <text x={ML + ((s0 + s1 + 1) / 2) * bw} y={TOP + 8} text-anchor="middle" class="g-nota">{T.suspensio}</text>}
+    <text x={ML} y={TOP - 8} class="g-titol">{T.sessions}</text>
+    <line x1={ML} x2={W - MR} y1={yB(0)} y2={yB(0)} class="g-reixa" />
+    <text x={ML - 6} y={yB(maxS) + 4} text-anchor="end" class="g-eix">{maxS}</text>
+    <text x={ML - 6} y={yB(0) + 4} text-anchor="end" class="g-eix">0</text>
+    {c.mesos.map((m, i) => c.sessions[i] > 0 && (
+      <rect x={ML + i * bw + 0.6} y={yB(c.sessions[i])} width={bw - 1.2} height={yB(0) - yB(c.sessions[i])} class="g-barra"><title>{`${m}: ${c.sessions[i]}`}</title></rect>
+    ))}
+    {c.mesos.map((m) => m.endsWith("-01") && <text x={xMes(m)} y={yB(0) + 14} class="g-eix">{m.slice(0, 4)}</text>)}
+
+    <text x={ML} y={YG - 6} class="g-titol">{T.governs}</text>
+    {governs.map((g, i) => {
+      const x0 = xData(g.inici), x1 = Math.max(xData(g.fi), x0 + 2);
+      return (
+        <g>
+          <rect x={x0} y={YG} width={x1 - x0} height={HG} class={i % 2 ? "g-gov g-gov-b" : "g-gov"}>
+            <title>{`${g.govern} (${fmt(g.inici)} – ${fmt(g.fi)})${g.president ? ` · ${g.president}` : ""}`}</title>
+          </rect>
+        </g>
+      );
+    })}
+
+    <text x={ML} y={YP - 6} class="g-titol">{T.presidents}</text>
+    {c.presidents_parlament.map((p, i) => {
+      const x0 = xData(p.inici), x1 = Math.max(xData(p.fi || c.mesos[n - 1] + "-28"), x0 + 2);
+      return (
+        <g>
+          <rect x={x0} y={YP} width={x1 - x0} height={HP} class={i % 2 ? "g-pres g-pres-b" : "g-pres"}>
+            <title>{`${p.nom} (${p.party}) · ${fmt(p.inici)} – ${p.fi ? fmt(p.fi) : "…"}`}</title>
+          </rect>
+          {x1 - x0 > 70 && <text x={x0 + 5} y={YP + 14} class="g-etiq">{curt(p.nom)}</text>}
+        </g>
+      );
+    })}
+  </svg>
+  <figcaption class="nota">{T.nota}</figcaption>
+  <ul class="cron-llista">
+    {governs.map((g) => <li><strong>{g.govern}</strong> · {fmt(g.inici)} – {fmt(g.fi)}{g.president && ` · ${g.president}`}</li>)}
+  </ul>
+</figure>
+
+<style>
+  .cronologia { margin: 0; }
+  .cronologia svg { width: 100%; height: auto; display: block; }
+  .cron-llista { columns: 2 280px; font-size: 0.82rem; color: var(--tinta-2); padding-left: 1.1rem; }
+</style>

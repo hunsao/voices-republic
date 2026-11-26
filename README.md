@@ -16,7 +16,7 @@ voices-republic/
 │   ├── build_db.py    construeix la base de l'explorador, el manifest i els JSON de la web
 │   └── termes.json    termes suggerits de «Quan es va parlar de…?»
 ├── generated/  productes del build (no es pugen al repositori)
-├── web/        lloc del projecte, Astro, CA + EN          (pendent)
+├── web/        lloc del projecte, Astro, CA + EN
 └── explorador/ aplicació de cerca, Vite + SQLite-WASM + FTS5
 ```
 
@@ -89,6 +89,24 @@ del navegador.
   i etiquetes. S'exporten a CSV, Markdown, JSON (que es pot tornar a importar) i RIS.
 - L'estat de la cerca és a la URL (`?q=…&partit=…&llegir=<id>`, `?vista=comparar&a=partit:ERC&b=partit:LR`): qualsevol vista es pot
   compartir.
+
+## Web
+
+```sh
+cd web
+npm install
+npm run dev        # només la web, http://localhost:4321
+npm run build:tot  # web + explorador a web/dist/ (l'explorador queda a /explorador/)
+npm run preview    # serveix web/dist/
+```
+
+- Pàgines: inici (xifres, hemicicle amb lliscador de data, «Quan es va parlar de…?», cronologia,
+  qui parla), Mètode, Dades (descàrregues amb SHA-256, diccionari, R i Python) i Cita. Totes en
+  `/ca/` i `/en/`; l'arrel redirigeix segons la llengua del navegador.
+- Les xifres i els gràfics surten de `generated/manifest.json` i `generated/ginys/`, llegits en
+  el build: no hi ha cap xifra escrita a mà.
+- `web/src/lib/partits.js` és una còpia de `explorador/src/partits.js`: els colors han de coincidir.
+- A GitHub Pages el lloc viu a `/voices-republic/`: construïu-lo amb `BASE_PATH=/voices-republic/`.
 
 ## Llicències
 

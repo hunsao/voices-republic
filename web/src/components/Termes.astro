@@ -1,0 +1,98 @@
+---
+// «Quan es va parlar de…?»: corba mensual dels termes suggerits (build/termes.json).
+import { ginys } from "../lib/dades.js";
+import { svgBarres } from "../lib/barres.js";
+import { explorador } from "../lib/i18n.js";
+interface Props { llengua: "ca" | "en" }
+const { llengua } = Astro.props;
+const g = ginys.termes;
+const T = {
+  ca: {
+    triar: "Trieu un tema",
+    eix: "intervencions per cada 1.000",
+    suspensio: "Parlament suspès",
+    obrir: "Obre aquesta cerca a l'explorador",
+    consulta: "Consulta",
+    total: (n) => `${n} intervencions en total`,
+    nota: (n) => `Proporció d'intervencions de cada mes que contenen el terme, sense comptar les lectures del secretari ni les capçaleres sense orador. No es mostren els mesos amb menys de ${n} intervencions (vuit mesos, la majoria del 1937–1938), perquè hi donen proporcions inestables; a l'explorador hi són.`,
+  },
+  en: {
+    triar: "Choose a topic",
+    eix: "speeches per 1,000",
+    suspensio: "Parliament suspended",
+    obrir: "Open this search in the explorer",
+    consulta: "Query",
+    total: (n) => `${n} speeches in total`,
+    nota: (n) => `Share of each month's speeches that contain the term, leaving out the secretary's readings and headers without a speaker. Months with fewer than ${n} speeches (eight months, most of them in 1937–1938) are not shown because their shares are unstable; the explorer includes them.`,
+  },
+}[llengua];
+const nf = new Intl.NumberFormat(llengua === "ca" ? "ca-ES" : "en-GB");
+const MINIM = 100; // intervencions per mes per mostrar-ne la proporció
+const fiable = (i) => g.intervencions[i] >= MINIM;
+const series = g.termes.map((t) => ({
+  id: t.id,
+  nom: t[llengua],
+  consulta: t.consulta,
+  total: nf.format(t.n.reduce((a, b) => a + b, 0)),
+  url: explorador(llengua, { q: t.consulta }),
+  svg: svgBarres({
+    mesos: g.mesos,
+    valors: t.n.map((n, i) => (fiable(i) ? (1000 * n) / g.intervencions[i] : 0)),
+    num: (v) => nf.format(v),
+    titol: (i) => `${g.mesos[i]}: ${nf.format(t.n[i])} / ${nf.format(g.intervencions[i])}`,
+    etiqueta: `${t[llengua]}: ${T.eix}`,
+    suspensio: T.suspensio,
+    color: "var(--segell)",
+  }),
+}));
+---
+<div class="termes" data-termes>
+  <div class="termes-botons" role="tablist" aria-label={T.triar}>
+    {series.map((s, i) => (
+      <button type="button" role="tab" id={`terme-${s.id}`} aria-controls={`panell-${s.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{s.nom}</button>
+    ))}
+  </div>
+  {series.map((s, i) => (
+    <div class="termes-panell" role="tabpanel" id={`panell-${s.id}`} aria-labelledby={`terme-${s.id}`} hidden={i !== 0}>
+      <p class="termes-eix">{T.eix} · {T.total(s.total)}</p>
+      <Fragment set:html={s.svg} />
+      <p class="termes-peu"><span>{T.consulta}: <code>{s.consulta}</code></span> <a href={s.url}>{T.obrir} →</a></p>
+    </div>
+  ))}
+  <p class="nota">{T.nota(MINIM)}</p>
+</div>
+
+<script>
+  for (const arrel of document.querySelectorAll("[data-termes]")) {
+    const tabs = [...arrel.querySelectorAll("[role=tab]")];
+    const tria = (tab) => {
+      for (const t of tabs) {
+        const sel = t === tab;
+        t.setAttribute("aria-selected", String(sel));
+        t.tabIndex = sel ? 0 : -1;
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !sel;
+      }
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => tria(t));
+      t.addEventListener("keydown", (e) => {
+        const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!d) return;
+        const n = tabs[(i + d + tabs.length) % tabs.length];
+        tria(n);
+        n.focus();
+      });
+    });
+  }
+</script>
+
+<style>
+  .termes-botons { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+  .termes-botons button {
+    font: 0.92rem var(--sans); border: 1px solid var(--linia); background: transparent; color: var(--tinta);
+    border-radius: 999px; padding: 0.3rem 0.85rem; cursor: pointer;
+  }
+  .termes-botons button[aria-selected="true"] { background: var(--segell); border-color: var(--segell); color: var(--paper); }
+  .termes-eix { margin: 0; font-size: 0.82rem; color: var(--tinta-2); }
+  .termes-peu { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; font-size: 0.9rem; margin: 0.3rem 0; }
+</style>

@@ -280,6 +280,9 @@ export const llenguaActual = () => llengua;
 export function posaLlengua(l) {
   llengua = TEXTOS[l] ? l : "ca";
   document.documentElement.lang = llengua;
+  // Tornar a la web del projecte en la mateixa llengua (l'explorador viu a /explorador/).
+  const marca = document.querySelector(".marca");
+  if (marca) marca.setAttribute("href", `../${llengua}/`);
   for (const el of document.querySelectorAll("[data-i18n]")) el.innerHTML = t(el.dataset.i18n);
   for (const el of document.querySelectorAll("[data-i18n-placeholder]")) el.placeholder = t(el.dataset.i18nPlaceholder);
   for (const el of document.querySelectorAll("[data-i18n-title]")) {

@@ -362,8 +362,8 @@ def construeix(sortida: Path) -> int:
     })
 
     escriu("oradors.json", {
-        "persones": [dict(zip(("nom", "party", "es_diputat", "n", "paraules", "paraules_sense_presidencia"), f))
-                     for f in db.execute("SELECT nom_sencer, party, es_diputat, n_intervencions, paraules, "
+        "persones": [dict(zip(("id", "nom", "party", "es_diputat", "n", "paraules", "paraules_sense_presidencia"), f))
+                     for f in db.execute("SELECT id, nom_sencer, party, es_diputat, n_intervencions, paraules, "
                                          "paraules_sense_presidencia FROM persones ORDER BY paraules DESC")],
         "partits": [dict(zip(("sigla", "escons_1932", "diputats_fullet", "n", "paraules"), f))
                     for f in db.execute("""

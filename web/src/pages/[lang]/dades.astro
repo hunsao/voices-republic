@@ -1,0 +1,154 @@
+---
+import Base from "../../layouts/Base.astro";
+import { manifest, fitxers, fmtBytes, fmtNum } from "../../lib/dades.js";
+import { arrel, t } from "../../lib/i18n.js";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "ca" } }, { params: { lang: "en" } }];
+}
+const llengua = Astro.params.lang as "ca" | "en";
+const ca = llengua === "ca";
+const x = manifest.xifres;
+
+// Variables del fitxer principal (resum del codebook).
+const VARS = [
+  ["any", "any de la sessió", "year of the session"],
+  ["sessio", "identificador de la sessió, igual al nom del PDF (p. ex. DSPC_1933-03-07_Sessio_023)", "session identifier, same as the PDF name (e.g. DSPC_1933-03-07_Sessio_023)"],
+  ["data", "data de la sessió (AAAA-MM-DD)", "session date (YYYY-MM-DD)"],
+  ["ordre", "posició dins la sessió (0, 1, 2…); amb sessio identifica cada fila", "position within the session (0, 1, 2…); with sessio, identifies each row"],
+  ["pagina", "pàgina del PDF on comença la intervenció", "PDF page on which the speech begins"],
+  ["orador_cru", "capçalera tal com surt al Diari, sense «El Sr.»", "heading as printed in the Diari, without \"El Sr.\""],
+  ["orador", "capçalera normalitzada (majúscules, sense accents)", "normalised heading (upper case, no accents)"],
+  ["acotacio", "acotació entre parèntesis després del nom, p. ex. (Josep)", "parenthetical annotation after the name, e.g. (Josep)"],
+  ["es_carrec", "la capçalera és un càrrec i no un cognom", "the heading is an office rather than a surname"],
+  ["es_anonim", "capçalera sense persona concreta («Un Sr. DIPUTAT»)", "heading without a specific person (\"Un Sr. DIPUTAT\")"],
+  ["nom_sencer", "nom complet de la persona; buit si no n'hi ha", "full name of the person; empty if none"],
+  ["id_persona", "identificador de la persona", "person identifier"],
+  ["es_diputat", "és un dels 83 diputats elegits el 1932", "is one of the 83 members elected in 1932"],
+  ["carrec", "càrrec amb què parla, si en té", "office in which the person speaks, if any"],
+  ["party", "partit de la candidatura de 1932 (no canvia)", "party of the 1932 ticket (never changes)"],
+  ["party_data", "partit a la data de la intervenció: la variable per analitzar per partit", "party on the date of the speech: the variable to use for party analyses"],
+  ["resolucio", "mètode d'assignació de la persona", "method used to assign the person"],
+  ["assignacio_dubtosa", "l'assignació té un límit conegut", "the attribution has a known limitation"],
+  ["n_car", "nombre de caràcters del text", "number of characters in the text"],
+  ["te_taula", "el text conté una taula", "the text contains a table"],
+  ["text", "text de la intervenció", "text of the speech"],
+];
+
+const DESC = {
+  "INTERVENCIONS/intervencions_1932_1938.csv": ["Una fila per intervenció (fitxer principal)", "One row per speech (main file)"],
+  "INTERVENCIONS/_persones.csv": ["Una fila per orador", "One row per speaker"],
+  "CODEBOOK.pdf": ["Documentació completa", "Full documentation"],
+  "README.md": ["Guia ràpida", "Quick guide"],
+  "CHANGELOG.md": ["Canvis per data", "Changes by date"],
+  "LICENSE": ["Llicència (CC BY 4.0)", "Licence (CC BY 4.0)"],
+  "CITATION.cff": ["Cita en format CFF", "Citation in CFF"],
+  "FONTS_I_REVISIO/SOURCES_AND_REVIEW.md": ["Fonts, casos dubtosos i decisions", "Sources, doubtful cases and decisions"],
+  "FONTS_I_REVISIO/review_cases.csv": ["Els mateixos casos en taula", "The same cases as a table"],
+};
+const ordre = (c) =>
+  c.endsWith("intervencions_1932_1938.csv") ? 0 : c.startsWith("INTERVENCIONS/") ? 1 : c === "CODEBOOK.pdf" ? 2 : c.startsWith("DADES/") ? 4 : 3;
+const llista = [...fitxers].sort((a, b) => ordre(a.cami) - ordre(b.cami) || a.cami.localeCompare(b.cami));
+const desc = (c) => DESC[c]?.[ca ? 0 : 1] ?? (c.startsWith("DADES/") ? (ca ? "Taula de referència" : "Reference table") : "");
+
+const py = `import pandas as pd
+
+df = pd.read_csv("intervencions_1932_1938.csv", encoding="utf-8-sig")
+
+# ${ca ? "Només intervencions amb persona, sense presidir la sessió" : "Speeches with a person, without chairing the session"}
+parla = df[df.nom_sencer.notna() & (df.resolucio != "presidencia_sessio")]
+paraules = parla.text.str.split().str.len()
+print(paraules.groupby(parla.party_data).sum().sort_values(ascending=False))`;
+
+const r = `library(readr)
+library(dplyr)
+
+df <- read_csv("intervencions_1932_1938.csv")
+
+# ${ca ? "Només intervencions amb persona, sense presidir la sessió" : "Speeches with a person, without chairing the session"}
+df |>
+  filter(!is.na(nom_sencer), resolucio != "presidencia_sessio") |>
+  mutate(paraules = lengths(strsplit(text, "\\\\s+"))) |>
+  count(party_data, wt = paraules, sort = TRUE)`;
+---
+<Base llengua={llengua} pagina="dades" titol={ca ? "Dades" : "Data"}
+  descripcio={ca ? "Descàrrega del corpus, diccionari de variables i exemples en R i Python." : "Corpus download, variable dictionary, and examples in R and Python."}>
+  <article class="contenidor pagina">
+    <h1>{ca ? "Dades" : "Data"}</h1>
+    <p class="entradeta estret">{ca
+      ? `Fitxers CSV en UTF-8 amb BOM, separats per comes, amb les dates en format AAAA-MM-DD. Els noms de les variables i dels valors són en català; tots es defineixen al codebook.`
+      : `CSV files in UTF-8 with BOM, comma-separated, with dates as YYYY-MM-DD. Variable and value names are in Catalan; all are defined in the codebook.`}</p>
+    <p class="avis-esborrany estret">{t(llengua, "esborrany")}</p>
+
+    <h2>{ca ? "Fitxers" : "Files"}</h2>
+    <div class="desplacable">
+      <table class="taula">
+        <thead><tr><th scope="col">{ca ? "Fitxer" : "File"}</th><th scope="col">{ca ? "Contingut" : "Content"}</th><th scope="col" class="num">{ca ? "Mida" : "Size"}</th><th scope="col">SHA-256</th></tr></thead>
+        <tbody>
+          {llista.map((f) => (
+            <tr>
+              <td><a href={arrel(`descarrega/${f.cami === "LICENSE" ? "LICENSE.txt" : f.cami}`)} download={f.cami.endsWith(".pdf") ? undefined : ""}><code>{f.cami}</code></a></td>
+              <td>{desc(f.cami)}</td>
+              <td class="num">{fmtBytes(f.bytes, llengua)}</td>
+              <td><code class="hash" title={f.sha256}>{f.sha256.slice(0, 12)}…</code></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">{ca
+      ? `Versió ${manifest.dataset.versio} del dataset. Quan hi hagi DOI, el dipòsit serà la font canònica.`
+      : `Dataset version ${manifest.dataset.versio}. Once there is a DOI, the repository will be the canonical source.`}</p>
+
+    <h2>{ca ? "Abans de comptar" : "Before counting"}</h2>
+    <ul class="estret">
+      {ca ? (
+        <Fragment>
+          <li><strong>Per partit, feu servir <code>party_data</code></strong> (el partit a la data), no <code>party</code> (la candidatura de 1932).</li>
+          <li><strong>La presidència pesa molt.</strong> Les intervencions amb <code>resolucio == "presidencia_sessio"</code> són el treball de presidir la sessió: excloeu-les per estudiar qui parla.</li>
+          <li><strong>Les lectures del secretari</strong> (<code>secretari_lectura</code>) no són discursos: el text és dels signants del document llegit.</li>
+          <li><strong>Sense persona.</strong> Filtreu per <code>nom_sencer</code> no buit quan calgui un orador identificat.</li>
+          <li><strong><code>assignacio_dubtosa</code></strong> marca {fmtNum(x.dubtoses, llengua)} intervencions amb un límit conegut, entre elles les de «la Majoria», assignades a ERC.</li>
+          <li><strong>Govern o oposició</strong> en una data: creueu amb <code>DADES/governs.csv</code>. Circumscripció: <code>DADES/diputats.csv</code>.</li>
+          <li><strong>Pocs mesos, poques sessions.</strong> El 1935 no hi ha sessions, i el 1937–1938 només n'hi ha cinc: les proporcions d'aquests anys són inestables.</li>
+        </Fragment>
+      ) : (
+        <Fragment>
+          <li><strong>For parties, use <code>party_data</code></strong> (party on the date), not <code>party</code> (1932 ticket).</li>
+          <li><strong>Chairing weighs a lot.</strong> Speeches with <code>resolucio == "presidencia_sessio"</code> are the work of chairing the session: leave them out to study who speaks.</li>
+          <li><strong>Readings by the secretary</strong> (<code>secretari_lectura</code>) are not speeches: the text belongs to the signatories of the document read.</li>
+          <li><strong>No person.</strong> Filter on a non-empty <code>nom_sencer</code> when you need an identified speaker.</li>
+          <li><strong><code>assignacio_dubtosa</code></strong> flags {fmtNum(x.dubtoses, llengua)} speeches with a known limitation, including those by "la Majoria", assigned to ERC.</li>
+          <li><strong>Government or opposition</strong> on a date: merge with <code>DADES/governs.csv</code>. Constituency: <code>DADES/diputats.csv</code>.</li>
+          <li><strong>Few sessions, unstable shares.</strong> There are no sessions in 1935, and only five in 1937–1938.</li>
+        </Fragment>
+      )}
+    </ul>
+
+    <h2>{ca ? "Primers passos" : "First steps"}</h2>
+    <div class="codi">
+      <div><h3>Python</h3><pre><code>{py}</code></pre></div>
+      <div><h3>R</h3><pre><code>{r}</code></pre></div>
+    </div>
+
+    <h2>{ca ? "Variables del fitxer principal" : "Variables of the main file"}</h2>
+    <div class="desplacable">
+      <table class="taula">
+        <thead><tr><th scope="col">{ca ? "Variable" : "Variable"}</th><th scope="col">{ca ? "Descripció" : "Description"}</th></tr></thead>
+        <tbody>
+          {VARS.map(([v, dca, den]) => <tr><td><code>{v}</code></td><td>{ca ? dca : den}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">{ca ? "Valors, recomptes i taules de referència: " : "Values, counts and reference tables: "}<a href={arrel("descarrega/CODEBOOK.pdf")}>CODEBOOK.pdf</a>.</p>
+
+    <h2>{ca ? "Llicència" : "Licence"}</h2>
+    <p class="estret">{ca ? "Dades i documentació: " : "Data and documentation: "}<a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 (CC BY 4.0)</a>. {ca ? "Els PDF originals són del Parlament de Catalunya." : "The original PDFs belong to the Parliament of Catalonia."}</p>
+  </article>
+</Base>
+
+<style>
+  .codi { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+  .codi h3 { margin: 0 0 0.3rem; font-size: 1rem; }
+  .hash { font-size: 0.78rem; }
+</style>

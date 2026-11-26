@@ -1,0 +1,122 @@
+---
+import Base from "../../layouts/Base.astro";
+import { manifest, fmtNum } from "../../lib/dades.js";
+import { arrel } from "../../lib/i18n.js";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "ca" } }, { params: { lang: "en" } }];
+}
+const llengua = Astro.params.lang as "ca" | "en";
+const x = manifest.xifres;
+const n = (v) => fmtNum(v, llengua);
+const codebook = arrel("descarrega/CODEBOOK.pdf");
+const fonts = arrel("descarrega/FONTS_I_REVISIO/SOURCES_AND_REVIEW.md");
+const portal = "https://www.parlament.cat/web/documentacio/recursos-documentals/diari-republica/index.html";
+---
+<Base llengua={llengua} pagina="metode"
+  titol={llengua === "ca" ? "Mètode" : "Method"}
+  descripcio={llengua === "ca" ? "Com s'ha construït el corpus: OCR, segmentació, assignació d'orador i partit, i revisió humana." : "How the corpus was built: OCR, segmentation, speaker and party assignment, and human review."}>
+  <article class="contenidor estret pagina">
+    {llengua === "ca" ? (
+      <Fragment>
+        <h1>Mètode</h1>
+        <p class="entradeta">Del PDF escanejat a una taula d'intervencions: cinc passos, i totes les decisions documentades.</p>
+
+        <h2>La font</h2>
+        <p>El <em>Diari de Sessions del Parlament de Catalunya</em> (1932–1938), que el Parlament publica en PDF al <a href={portal}>portal del Diari de la República</a>: 260 fitxers i 5.868 pàgines. Un dels fitxers és el <em>Resum de deliberacions 1932–1934</em>, un volum oficial amb els governs, la Mesa i un índex d'intervencions per persona.</p>
+
+        <h2>Cinc passos</h2>
+        <ol class="passos">
+          <li><strong>Text.</strong> Els PDF es van transcriure amb un model d'OCR de visió i llenguatge (OvisOCR2), i després se'n van netejar els errors coneguts (caràcters estranys i pàgines incompletes).</li>
+          <li><strong>Segmentació.</strong> Cada capçalera d'orador obre una intervenció nova. La capçalera pot dur un nom («El Sr. LLUHÍ:»), un càrrec («El Sr. CONSELLER DE CULTURA:») o ser anònima («Un Sr. DIPUTAT:»).</li>
+          <li><strong>Orador.</strong> A cada capçalera s'hi apliquen unes regles, per ordre:
+            <ul>
+              <li><em>capçalera anònima</em>: no s'hi assigna cap persona; si nomena una minoria, se n'assigna el partit;</li>
+              <li><em>«El Sr. PRESIDENT:»</em>: la persona que presidia en aquell moment, segons el resum de la sessió i frases com «Ocupa la presidència el senyor…»;</li>
+              <li><em>lectures del secretari</em>: no s'hi assigna ningú, perquè la Mesa tenia quatre secretaris i el Diari no diu quin llegia; a més, el text llegit és dels signants del document;</li>
+              <li><em>càrrec</em> (conseller, president de la Generalitat…): la persona que l'ocupava aquell dia;</li>
+              <li><em>cognom ambigu</em>: es resol amb l'acotació del Diari, p. ex. «COMPANYS (Josep)»;</li>
+              <li><em>àlies</em>: grafies de l'època, homònims d'una sessió concreta i errors d'OCR;</li>
+              <li><em>cognom</em>: coincidència exacta o, si l'OCR l'ha deformat, per semblança (≥ 0,85).</li>
+            </ul>
+          </li>
+          <li><strong>Partit.</strong> Cada intervenció en porta dos: <code>party</code>, la candidatura per la qual la persona va ser elegida el 1932, i <code>party_data</code>, el partit a la data de la intervenció. Aquest segon té en compte els canvis documentats: ERC → PNRE el 10 d'octubre de 1933 i retorn a ERC el maig de 1936; USC → PSUC el 31 de juliol de 1936.</li>
+          <li><strong>Revisió humana.</strong> Tots els casos en què les fonts no coincideixen, o en què l'assignació no és directa, es van registrar i decidir un per un.</li>
+        </ol>
+
+        <h2>Quina font mana</h2>
+        <p>Quan les fonts no coincideixen, aquest és l'ordre de prioritat:</p>
+        <ol>
+          <li>el mateix <em>Diari de Sessions</em>;</li>
+          <li>el <em>Resum de deliberacions 1932–1934</em>;</li>
+          <li>la <em>Relació de diputats 1932–1938</em> del Parlament;</li>
+          <li>la Viquipèdia.</li>
+        </ol>
+        <p>Algunes files de la documentació esmenten una <em>comprovació creuada assistida per IA</em> dels governs i dels canvis de partit. No és una font primària ni es distribueix, i cap decisió no en depèn només a ella.</p>
+
+        <h2>Resultat</h2>
+        <p>{n(x.intervencions)} intervencions en {n(x.sessions)} sessions i {n(x.paraules)} paraules. El {fmtNum(x.identificades_pct, llengua)} % de les intervencions tenen una persona identificada, entre {n(x.persones)} persones. Cap intervenció no s'ha eliminat per no tenir orador: es conserven perquè el text de cada sessió quedi complet.</p>
+
+        <h2>Límits coneguts</h2>
+        <ul>
+          <li>{n(x.dubtoses)} intervencions porten la marca <code>assignacio_dubtosa</code>: les lectures del secretari, les capçaleres de «la Majoria» (una coalició, assignada a ERC) i una capçalera sense resoldre.</li>
+          <li>El retorn del PNRE a ERC es data l'1 de maig de 1936: les fonts només en confirmen el mes.</li>
+          <li>Tres capçaleres queden sense persona: FABREGUES, PRESIDENT DE LA COMISSIO i OFICIAL MAJOR.</li>
+          <li>L'OCR no és perfecte. Les grafies de l'època tampoc no són uniformes («Tarradelles» i «Tarradellas»).</li>
+        </ul>
+
+        <p class="mes-info">Tot el detall és al <a href={codebook}>codebook (PDF)</a> i a <a href={fonts}>SOURCES_AND_REVIEW.md</a>, amb cada cas revisat i la decisió presa.</p>
+      </Fragment>
+    ) : (
+      <Fragment>
+        <h1>Method</h1>
+        <p class="entradeta">From scanned PDF to a table of speeches: five steps, and every decision documented.</p>
+
+        <h2>The source</h2>
+        <p>The <em>Diari de Sessions del Parlament de Catalunya</em> (1932–1938), published as PDF by the Parliament on its <a href={portal}>historical records portal</a>: 260 files and 5,868 pages. One of the files is the <em>Resum de deliberacions 1932–1934</em>, an official volume listing the governments, the Bureau and an index of speeches by person.</p>
+
+        <h2>Five steps</h2>
+        <ol class="passos">
+          <li><strong>Text.</strong> The PDFs were transcribed with a vision-language OCR model (OvisOCR2), and known errors (stray characters and incomplete pages) were then cleaned.</li>
+          <li><strong>Segmentation.</strong> Each speaker heading opens a new speech. Headings may carry a name ("El Sr. LLUHÍ:"), an office ("El Sr. CONSELLER DE CULTURA:"), or be anonymous ("Un Sr. DIPUTAT:").</li>
+          <li><strong>Speaker.</strong> Rules are applied to each heading, in order:
+            <ul>
+              <li><em>anonymous heading</em>: no person; if it names a parliamentary group, the group's party is assigned;</li>
+              <li><em>"El Sr. PRESIDENT:"</em>: the person chairing at that moment, from the session summary and sentences such as "Ocupa la presidència el senyor…";</li>
+              <li><em>readings by the secretary</em>: no person, because the Bureau had four secretaries and the Diari does not say who was reading; besides, the text read belongs to the document's signatories;</li>
+              <li><em>office</em> (minister, President of the Generalitat…): the person holding it on that date;</li>
+              <li><em>ambiguous surname</em>: resolved with the annotation in the Diari, e.g. "COMPANYS (Josep)";</li>
+              <li><em>alias</em>: period spellings, homonyms within a session, and OCR errors;</li>
+              <li><em>surname</em>: exact match or, when the OCR has distorted it, by similarity (≥ 0.85).</li>
+            </ul>
+          </li>
+          <li><strong>Party.</strong> Each speech carries two: <code>party</code>, the ticket on which the person was elected in 1932, and <code>party_data</code>, the party on the date of the speech. The latter accounts for documented changes: ERC → PNRE on 10 October 1933 and back to ERC in May 1936; USC → PSUC on 31 July 1936.</li>
+          <li><strong>Human review.</strong> Every case where sources disagree, or where the assignment is not direct, was recorded and decided one by one.</li>
+        </ol>
+
+        <h2>Which source prevails</h2>
+        <p>When sources disagree, this is the order of priority:</p>
+        <ol>
+          <li>the <em>Diari de Sessions</em> itself;</li>
+          <li>the <em>Resum de deliberacions 1932–1934</em>;</li>
+          <li>the Parliament's <em>Relació de diputats 1932–1938</em>;</li>
+          <li>Wikipedia.</li>
+        </ol>
+        <p>Some rows of the documentation mention an <em>AI-assisted cross-check</em> of governments and party changes. It is not a primary source, it is not distributed, and no decision depends on it alone.</p>
+
+        <h2>Result</h2>
+        <p>{n(x.intervencions)} speeches in {n(x.sessions)} sessions and {n(x.paraules)} words. {fmtNum(x.identificades_pct, llengua)}% of speeches have an identified person, among {n(x.persones)} people. No speech was removed for lacking a speaker: they are kept so that the text of each session is complete.</p>
+
+        <h2>Known limitations</h2>
+        <ul>
+          <li>{n(x.dubtoses)} speeches carry the <code>assignacio_dubtosa</code> flag: readings by the secretary, headings for "la Majoria" (a coalition, assigned to ERC), and one unresolved heading.</li>
+          <li>The PNRE's return to ERC is dated 1 May 1936: the sources only support the month.</li>
+          <li>Three headings have no person: FABREGUES, PRESIDENT DE LA COMISSIO and OFICIAL MAJOR.</li>
+          <li>The OCR is not perfect, and period spellings are not uniform ("Tarradelles" and "Tarradellas").</li>
+        </ul>
+
+        <p class="mes-info">Full detail is in the <a href={codebook}>codebook (PDF)</a> and in <a href={fonts}>SOURCES_AND_REVIEW.md</a>, with every reviewed case and the decision taken.</p>
+      </Fragment>
+    )}
+  </article>
+</Base>
