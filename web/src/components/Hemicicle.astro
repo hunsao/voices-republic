@@ -2,6 +2,7 @@
 // Hemicicle amb lliscador de data: partit de cada diputat (canvis_partit) i partits al govern (governs).
 import { ginys, partits } from "../lib/dades.js";
 import { COLORS, ORDRE } from "../lib/partits.js";
+import { etiquetaGovern, NOTA_GOVERNS } from "../lib/governs.js";
 interface Props { llengua: "ca" | "en" }
 const { llengua } = Astro.props;
 const h = ginys.hemicicle;
@@ -58,7 +59,7 @@ const moments = dataMoments.map((d, i) => ({ i: h.sessions.findIndex((s) => s >=
 const dades = {
   diputats: h.diputats.map((d) => ({ nom: d.nom, party: d.party, circ: d.circumscripcio })),
   canvis: h.canvis,
-  governs: h.governs.filter((g) => g.partits.length),
+  governs: h.governs.filter((g) => g.partits.length).map((g) => ({ ...g, etiqueta: etiquetaGovern(g, llengua) })),
   sessions: h.sessions,
   seients,
   ordre: ORDRE,
@@ -88,6 +89,7 @@ const dades = {
     <p class="hemi-govern"><strong>{T.govern}:</strong> <span data-govern></span></p>
     <ul class="hemi-llegenda" id="hemi-resum" data-llegenda></ul>
     <p class="nota">{T.ple}</p>
+    <p class="nota">{NOTA_GOVERNS[llengua]}</p>
     <p class="nota">{T.nota}</p>
   </div>
   <script type="application/json" data-dades set:html={JSON.stringify(dades)} />
@@ -125,14 +127,14 @@ const dades = {
       });
       arrel.querySelector("[data-data]").textContent = fmt.format(new Date(`${data}T12:00:00`));
       arrel.querySelector("[data-govern]").textContent = govern
-        ? `${govern.govern}${govern.president ? ` · ${govern.president}` : ""}`
+        ? `${govern.etiqueta}${govern.president ? ` · ${D.T.president}: ${govern.president}` : ""}`
         : D.T.sense_govern;
       const compte = new Map();
       for (const d of dips) compte.set(d.p, (compte.get(d.p) ?? 0) + 1);
       arrel.querySelector("[data-llegenda]").innerHTML = [...compte]
         .map(([p, n]) => `<li><span class="partit${alGovern.has(p) ? " ple" : ""}" style="--c:${D.colors[p] ?? "#8a8780"}" title="${D.noms[p] ?? p}">${p}</span> ${n}${alGovern.has(p) ? ` · ${D.T.al_govern}` : ""}</li>`)
         .join("");
-      lliscador.setAttribute("aria-valuetext", `${fmt.format(new Date(`${data}T12:00:00`))}: ${govern?.govern ?? D.T.sense_govern}`);
+      lliscador.setAttribute("aria-valuetext", `${fmt.format(new Date(`${data}T12:00:00`))}: ${govern?.etiqueta ?? D.T.sense_govern}`);
       arrel.querySelectorAll("[data-moment]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.moment) === i)));
     }
 

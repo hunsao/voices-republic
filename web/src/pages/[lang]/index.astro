@@ -17,7 +17,7 @@ const pct = new Intl.NumberFormat(llengua === "ca" ? "ca-ES" : "en-GB", { maximu
 
 const T = {
   ca: {
-    titol: "Com debatia el Parlament de Catalunya de la República?",
+    titol: "Les veus del Parlament de Catalunya, 1932–1938",
     descripcio: "Corpus de les intervencions al Parlament de Catalunya (1932–1938): totes les sessions del Diari de Sessions, intervenció per intervenció, amb l'orador i el seu partit.",
     sub: "Totes les sessions del Diari de Sessions, des de la constitució del Parlament el desembre de 1932 fins a l'última sessió, l'octubre de 1938, dividides en intervencions. Cada intervenció indica qui parla, amb quin partit i, si escau, amb quin càrrec.",
     xifres: [
@@ -45,7 +45,7 @@ const T = {
     ],
   },
   en: {
-    titol: "How did the Parliament of Catalonia debate under the Republic?",
+    titol: "Every speech in the Parliament of Catalonia, 1932–1938",
     descripcio: "A speech corpus of the Parliament of Catalonia (1932–1938): every session of the Diari de Sessions, speech by speech, with the speaker and their party.",
     sub: "Every session of the Diari de Sessions, from the constitution of the Parliament in December 1932 to its last session in October 1938, split into speeches. Each speech records who speaks, for which party and, where relevant, in which office.",
     xifres: [
@@ -78,12 +78,14 @@ const enllacCami = (c) => (c === "explorador" ? explorador(llengua) : ruta(lleng
 <Base llengua={llengua} titol={`Voices of the Republic — ${T.titol}`} descripcio={T.descripcio}>
   <section class="portada">
     <div class="contenidor">
-      <p class="avantitol">Voices of the Republic · 1932–1938</p>
-      <h1>{T.titol}</h1>
-      <p class="entradeta">{T.sub}</p>
-      <div class="portada-botons">
-        <a class="boto boto-ple" href={explorador(llengua)}>{T.explorar}</a>
-        <a class="boto boto-buit" href={ruta(llengua, "dades")}>{T.descarregar}</a>
+      <div class="portada-text">
+        <p class="avantitol">Voices of the Republic</p>
+        <h1>{T.titol}</h1>
+        <p class="entradeta">{T.sub}</p>
+        <div class="portada-botons">
+          <a class="boto boto-ple" href={explorador(llengua)}>{T.explorar}</a>
+          <a class="boto boto-buit" href={ruta(llengua, "dades")}>{T.descarregar}</a>
+        </div>
       </div>
       <dl class="xifres">
         {T.xifres.map(([v, e]) => <div><dt>{e}</dt><dd>{v}</dd></div>)}
@@ -142,9 +144,14 @@ const enllacCami = (c) => (c === "explorador" ? explorador(llengua) : ruta(lleng
 <style>
   .portada { padding: 3.5rem 0 3rem; }
   .avantitol { font: 600 0.8rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--segell); margin: 0 0 0.75rem; }
-  .portada h1 { font-size: clamp(2.1rem, 5.5vw, 3.6rem); margin: 0 0 1rem; max-width: 20ch; }
-  .portada-botons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 2.5rem; }
-  .xifres { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 0; border-top: 1px solid var(--tinta); padding-top: 1rem; }
+  .portada .contenidor { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 2.5rem 4rem; align-items: end; }
+  .portada h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); margin: 0 0 1rem; max-width: 22ch; }
+  .portada-botons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 0; }
+  .xifres { display: grid; grid-template-columns: 1fr; gap: 1rem; margin: 0; border-top: 1px solid var(--tinta); padding-top: 1rem; }
+  @media (max-width: 860px) {
+    .portada .contenidor { grid-template-columns: 1fr; }
+    .xifres { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  }
   .xifres div { display: flex; flex-direction: column-reverse; }
   .xifres dd { margin: 0; font: 600 clamp(1.6rem, 3.5vw, 2.3rem)/1.1 var(--serif); }
   .xifres dt { font-size: 0.85rem; color: var(--tinta-2); }

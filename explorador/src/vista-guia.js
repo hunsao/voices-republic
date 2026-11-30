@@ -34,10 +34,10 @@ const T = {
       ["Incloure les assignacions dubtoses", "Les intervencions amb l'etiqueta «assignació dubtosa»."],
     ],
     h_governs: "Governs",
-    governs_nota: "Els partits de cada govern defineixen el filtre Govern / oposició. Font: governs.csv del dataset.",
+    governs_nota: "Els partits de cada govern defineixen el filtre Govern / oposició. Cada govern porta el nom de qui l'encapçalava: des del juliol de 1936, el president Companys en va delegar la direcció en un conseller primer, Joan Casanovas i, des del setembre, Josep Tarradellas. Font: governs.csv del dataset.",
     c_govern: "Govern",
     c_dates: "Dates",
-    c_president: "President",
+    c_president: "President de la Generalitat",
     c_partits: "Partits",
     sense_sessions: "Parlament suspès: no hi ha sessions.",
   },
@@ -71,14 +71,22 @@ const T = {
       ["Include doubtful attributions", "Speeches with the \"doubtful attribution\" label."],
     ],
     h_governs: "Governments",
-    governs_nota: "The parties in each government define the Government / opposition filter. Source: the dataset's governs.csv.",
+    governs_nota: "The parties in each government define the Government / opposition filter. Each government is named after the person who led it: from July 1936, President Companys delegated its leadership to a first minister (conseller primer), Joan Casanovas and, from September, Josep Tarradellas. Source: the dataset's governs.csv.",
     c_govern: "Government",
     c_dates: "Dates",
-    c_president: "President",
+    c_president: "President of the Generalitat",
     c_partits: "Parties",
     sense_sessions: "Parliament suspended: no sessions.",
   },
 };
+
+// "1937-06 Tarradellas V" -> "Govern Tarradellas": the dates column tells the governments apart.
+function nomGovern(govern, llengua) {
+  const b = govern.replace(/^\d{4}-\d{2}\s+/, "").replace(/\s+\(restitució\)$/, "").replace(/\s+[IVX]+$/, "");
+  if (b === "provisional") return llengua === "en" ? "Provisional government" : "Govern provisional";
+  if (b === "Suspensió") return llengua === "en" ? "Suspension" : "Suspensió";
+  return llengua === "en" ? `${b} government` : `Govern ${b}`;
+}
 
 const etiqueta = (s) => `<span class="partit" style="--c:${colorPartit(s)}">${esc(s)}</span>`;
 
@@ -116,7 +124,7 @@ export async function pintaGuia(contenidor, consulta) {
     <table class="taula-guia">
       <thead><tr><th scope="col">${t.c_govern}</th><th scope="col">${t.c_dates}</th><th scope="col">${t.c_president}</th><th scope="col">${t.c_partits}</th></tr></thead>
       <tbody>${governs.map((g) => `<tr>
-        <td>${esc(g.govern)}</td>
+        <td>${esc(nomGovern(g.govern, llenguaActual()))}</td>
         <td>${dataLlarga(g.data_inici)} – ${dataLlarga(g.data_fi)}</td>
         <td>${esc(g.president ?? "")}</td>
         <td>${g.partits ? g.partits.split("|").map(etiqueta).join(" ") : `<em>${t.sense_sessions}</em>`}</td>
