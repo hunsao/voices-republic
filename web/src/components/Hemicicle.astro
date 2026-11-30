@@ -127,7 +127,7 @@ const dades = {
       });
       arrel.querySelector("[data-data]").textContent = fmt.format(new Date(`${data}T12:00:00`));
       arrel.querySelector("[data-govern]").textContent = govern
-        ? `${govern.etiqueta}${govern.president ? ` · ${D.T.president}: ${govern.president}` : ""}`
+        ? govern.etiqueta
         : D.T.sense_govern;
       const compte = new Map();
       for (const d of dips) compte.set(d.p, (compte.get(d.p) ?? 0) + 1);

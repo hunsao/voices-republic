@@ -2,7 +2,7 @@
 // Cronologia: sessions per mes, governs i presidents del Parlament. SVG generat en el build.
 import { ginys } from "../lib/dades.js";
 import { SUSPENSIO } from "../lib/barres.js";
-import { nomGovern, NOTA_GOVERNS } from "../lib/governs.js";
+import { nomGovern, direccio, NOTA_GOVERNS } from "../lib/governs.js";
 interface Props { llengua: "ca" | "en" }
 const { llengua } = Astro.props;
 const c = ginys.cronologia;
@@ -57,7 +57,7 @@ const curt = (nom) => nom.split(" i ")[0];
       return (
         <g>
           <rect x={x0} y={YG} width={x1 - x0} height={HG} class={i % 2 ? "g-gov g-gov-b" : "g-gov"}>
-            <title>{`${nomGovern(g.govern, llengua)} (${fmt(g.inici)} – ${fmt(g.fi)})${g.president ? ` · ${g.president}` : ""}`}</title>
+            <title>{`${nomGovern(g, llengua)} (${fmt(g.inici)} – ${fmt(g.fi)}) · ${direccio(g, llengua)}`}</title>
           </rect>
         </g>
       );
@@ -78,7 +78,7 @@ const curt = (nom) => nom.split(" i ")[0];
   </svg>
   <figcaption class="nota">{T.nota} {NOTA_GOVERNS[llengua]}</figcaption>
   <ul class="cron-llista">
-    {governs.map((g) => <li><strong>{nomGovern(g.govern, llengua)}</strong> · {fmt(g.inici)} – {fmt(g.fi)}{g.president && ` · ${g.president}`}</li>)}
+    {governs.map((g) => <li><strong>{nomGovern(g, llengua)}</strong> · {fmt(g.inici)} – {fmt(g.fi)} · {direccio(g, llengua)}</li>)}
   </ul>
 </figure>
 
