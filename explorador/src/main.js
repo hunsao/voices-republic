@@ -14,6 +14,7 @@ import { colorPartit, ORDRE } from "./partits.js";
 import { dibuixaTendencia } from "./grafic.js";
 import { creaComparar } from "./vista-comparar.js";
 import { creaBiblioteques } from "./vista-biblioteques.js";
+import { pintaGuia } from "./vista-guia.js";
 
 const PER_PAGINA = 50;
 const $ = (s) => document.querySelector(s);
@@ -27,7 +28,7 @@ let pagina = 0;
 let generacio = 0;
 let darrerTendencia = null;
 const lector = { id: null, abans: 3, despres: 3 };
-const VISTES = ["cerca", "comparar", "biblioteques"];
+const VISTES = ["cerca", "comparar", "biblioteques", "guia"];
 let vista = "cerca";
 let comparar;
 let biblioteques;
@@ -146,8 +147,10 @@ function canviaVista(v, { executar = true } = {}) {
   $("#resultats").hidden = vista !== "cerca";
   $("#vista-comparar").hidden = vista !== "comparar";
   $("#vista-biblioteques").hidden = vista !== "biblioteques";
-  $(".filtres").hidden = vista === "biblioteques";
+  $("#vista-guia").hidden = vista !== "guia";
+  $(".filtres").hidden = vista === "biblioteques" || vista === "guia";
   if (executar && vista === "biblioteques") biblioteques.pinta();
+  if (vista === "guia") pintaGuia($("#vista-guia"), consulta);
   escriuURL();
 }
 
@@ -462,6 +465,7 @@ function connecta() {
     comparar?.reomple();
     if (vista === "comparar" && $("#c-resultat").innerHTML) comparar.executa();
     if (vista === "biblioteques") biblioteques.pinta();
+    if (vista === "guia") pintaGuia($("#vista-guia"), consulta);
   });
 }
 

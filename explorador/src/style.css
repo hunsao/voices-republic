@@ -250,3 +250,15 @@ dialog#desa { width: min(480px, 94vw); border: 1px solid var(--linia); border-ra
 .torn-text table { border-collapse: collapse; font: 0.8rem var(--sans); margin: 0.5rem 0; display: block; overflow-x: auto; }
 .torn-text td, .torn-text th { border: 1px solid var(--linia); padding: 0.15rem 0.4rem; vertical-align: top; }
 .cos:has(> .filtres[hidden]) { grid-template-columns: 1fr; }
+
+/* ---- guide */
+.guia h3 { font: 600 1.1rem var(--serif); margin: 1.6rem 0 0.5rem; }
+.taula-guia { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.taula-guia th, .taula-guia td { text-align: left; padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--linia); vertical-align: top; }
+.taula-guia thead th { font-size: 0.75rem; color: var(--tinta-2); text-transform: uppercase; letter-spacing: 0.05em; }
+.taula-guia .num { text-align: right; font-variant-numeric: tabular-nums; }
+.taula-guia td .partit { margin: 0 0.2rem 0.2rem 0; }
+.llista-guia { display: grid; grid-template-columns: minmax(9rem, max-content) 1fr; gap: 0.5rem 1rem; margin: 0; font-size: 0.92rem; }
+.llista-guia dt { margin: 0; }
+.llista-guia dd { margin: 0; }
+@media (max-width: 600px) { .llista-guia { grid-template-columns: 1fr; } .llista-guia dd { margin-bottom: 0.5rem; } }
