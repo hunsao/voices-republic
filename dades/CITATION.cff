@@ -4,7 +4,7 @@ message: "If you use this dataset, please cite it as below."
 type: dataset
 title: "Voices of the Republic: A Speech Corpus of the Parliament of Catalonia (1932-1938)"
 version: "1.0"
-date-released: "2026-10-16"
+# date-released: set on the day of the deposit
 license: CC-BY-4.0
 authors:
   - family-names: Rodon

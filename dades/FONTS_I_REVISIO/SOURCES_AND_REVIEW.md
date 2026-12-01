@@ -4,7 +4,7 @@ This document lists the sources used to identify speakers, offices, and parties,
 every doubtful case together with the decision taken. It complements the codebook
 (`CODEBOOK.pdf`), which describes the variables and the construction of the dataset.
 
-The same cases are available in tabular form in `review_cases.csv` (35 cases: 28 reviewed,
+The same cases are available in tabular form in `review_cases.csv` (36 cases: 29 reviewed,
 7 dismissed, none pending). The reference tables in `DADES/` also carry, row by row, the
 columns `tipus_revisio`, `alternativa`, and `decisio` for the rows that were disputed.
 
@@ -44,7 +44,20 @@ The following pages were read on 6 October 2026:
 These pages are the source of `DADES/partits.csv` (seats), `DADES/governs.csv`, and the
 1936–1938 rows of `DADES/carrecs.csv`.
 
-### 1.3 AI-assisted cross-check
+### 1.3 Official bulletins (BOGC / DOGC)
+
+The *Butlletí Oficial* and the *Diari Oficial de la Generalitat de Catalunya* of 1933–1939, in
+the digitised collection of the Generalitat (documents.dadesobertes.gencat.cat), were used to
+date who headed each government (`cap_govern` and `titol_cap` in `DADES/governs.csv`), from the
+title with which decrees are signed. The issue used for each government is given in `font_cap`.
+
+The President of the Generalitat and the head of government are not always the same person.
+Until January 1934 and again from July 1936 to May 1937, the President delegated the leadership
+of the government to a Cap del Consell Executiu, a conseller delegat, or a conseller primer. In
+the other periods Companys headed the government himself. The government keys in `governs.csv`
+are named after the head of government, not after the President.
+
+### 1.4 AI-assisted cross-check
 
 Some rows of `DADES/` and `review_cases.csv` mention a *comprovació creuada assistida per IA*
 (AI-assisted cross-check). This was a cross-check of the governments and party changes carried
@@ -144,6 +157,7 @@ COMES → Comas, RAURET → Rouret, etc.).
 | Governació | 1934-06-29 to 1934-10-13 | Josep Dencàs i Puigdollers | *Resum*: Selves until 1934-09-18. | 2 | **Dencàs** from the death of Selves (1934-06-28), as confirmed by the *Diari* of 1934-10-01. |
 | Sanitat | 1936-03-01 to 1936-05-25 | Pere Mestres i Albet | Single source (Wikipedia). | 0 | **Mestres** ("Obres Públiques i Sanitat"). |
 | Treball i Obres Públiques | from 1937-06-29 | Rafael Vidiella i Franch, PSUC | Wikipedia: UGT. | 3 | **PSUC**: the UGT is the trade union. |
+| Conseller Primer | 1936-09-26 to 1937-05-04, except 1937-04-03 to 1937-04-15 | Josep Tarradellas i Joan | Wikipedia: Conseller Primer until 1939. | 0 | **Until 1937-05-04**: the office was abolished on 1937-05-05. In the *DOGC* of 10 and 12 April 1937 he signs only as minister of Finance and of Culture, so the government of 3–15 April 1937 is treated as headed by Companys (disputed in the literature). In the *DOGC* of 1-1-1939 and in the *Diari* of 1938 he is only minister of Finance. |
 
 `DADES/carrecs.csv` contains only the offices that speak in the *Diari*. For the full
 composition of each government, use `DADES/governs_consellers.csv`.
