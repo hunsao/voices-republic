@@ -1,27 +1,37 @@
-/* Identitat «premsa republicana»: paper, tinta, blau tinta i vermell segell. */
+/* Same visual identity and tokens as the website (web/src/styles/global.css). */
 :root {
-  --paper: #f7f3ea;
-  --paper-2: #efe8d8;
-  --tinta: #1b1a17;
-  --tinta-2: #55514a;
-  --linia: #d8cfbb;
-  --accent: #1f3a5f;
-  --segell: #a3271f;
+  --paper: #f6f1e6;
+  --paper-2: #ebe3d0;
+  --carta: #fffdf8;
+  --tinta: #1a110a;
+  --tinta-2: #5e5242;
+  --linia: #d3c6aa;
+  --accent: #7d1f1b;
+  --segell: #b3261e;
+  --or: #86600f;
   --marca: #f2d98a;
+  /* dark bands: the same in both themes */
+  --nit: #1a110a;
+  --crema: #f6f1e6;
+  --crema-2: #b9ab95;
+  --or-clar: #d9a441;
   --serif: "Source Serif 4", Georgia, serif;
   --sans: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   color-scheme: light;
 }
 [data-tema="fosc"] {
-  --paper: #15161a;
-  --paper-2: #1e2026;
-  --tinta: #ebe6da;
-  --tinta-2: #a9a397;
-  --linia: #34363d;
-  --accent: #8fb0dc;
-  --segell: #e07a6f;
+  --paper: #1e1710;
+  --paper-2: #2a2118;
+  --carta: #271e15;
+  --tinta: #f1e9da;
+  --tinta-2: #b9ab95;
+  --linia: #46392a;
+  --accent: #e8a598;
+  --segell: #ea7f72;
+  --or: #d9a441;
   --marca: #6b5a1e;
+  --nit: #120b06;
   color-scheme: dark;
 }
 
@@ -45,23 +55,27 @@ code { font: 0.9em var(--mono); background: var(--paper-2); padding: 0 0.25em; b
 .salta:focus { left: 1rem; top: 1rem; background: var(--paper); padding: 0.5rem; z-index: 10; }
 
 /* ---- capçalera */
-.cap {
+.cap { background: var(--nit); color: var(--crema); }
+.cap-int {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 0.25rem 1rem;
-  padding: 1rem 1.25rem 0.75rem;
-  border-bottom: 3px double var(--tinta);
+  gap: 0.35rem 1rem;
+  padding: 1.6rem 1.25rem 1.5rem;
   width: min(1240px, 100%);
-  margin: 0 auto 1.25rem;
+  margin: 0 auto;
 }
-.cap-marca { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
-.marca { font: 600 1.05rem var(--serif); color: var(--tinta); text-decoration: none; letter-spacing: 0.02em; }
-.marca:hover { color: var(--segell); }
-.separador { color: var(--tinta-2); }
-.cap h1 { margin: 0; font-size: 1.6rem; }
-.cap-sub { grid-column: 1; margin: 0; color: var(--tinta-2); font-family: var(--serif); font-style: italic; }
-.cap-accions { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 0.5rem; }
+.cap-marca { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+.marca { font: 500 0.84rem var(--mono); color: var(--or-clar); text-underline-offset: 4px; }
+.marca:hover { color: var(--crema); }
+.cap h1 { margin: 0; font-size: clamp(2rem, 4vw, 2.7rem); font-weight: 900; letter-spacing: -0.015em; line-height: 1.05; }
+.cap-sub { grid-column: 1; margin: 0; color: var(--crema-2); font: italic 1.1rem/1.4 var(--serif); }
+.cap-accions { grid-column: 2; grid-row: 1; align-self: start; display: flex; gap: 0.5rem; }
+.cap .cap-accions button { color: var(--crema); }
+.cap .cap-accions button:hover { background: #ffffff1f; }
+.cap .boto-icona { border-color: #ffffff40; }
+.senyera { height: 18px; background: repeating-linear-gradient(#f0bd30 0 2px, #b3261e 2px 4px); }
+body > .senyera { margin-bottom: 1.5rem; }
 
 /* ---- botons */
 button { font: inherit; cursor: pointer; }
@@ -90,7 +104,7 @@ button { font: inherit; cursor: pointer; }
   padding: 0.55rem 0.8rem;
   border: 1px solid var(--tinta-2);
   border-radius: 4px;
-  background: var(--paper);
+  background: var(--carta);
   color: var(--tinta);
 }
 .ajuda { margin-top: 0.4rem; font-size: 0.9rem; color: var(--tinta-2); }
@@ -194,8 +208,13 @@ dialog#lector[open] { display: flex; flex-direction: column; overflow: hidden; }
 .torn-text p { margin: 0.35rem 0; font: 1rem/1.65 var(--serif); }
 .torn.actual { opacity: 1; border-left-color: var(--segell); background: var(--paper-2); }
 
+/* ---- justified running text, as on the website */
+.fitxa-text, .torn-text p, .nota-llarga, .nota-usuari, .ajuda p, .ajuda li, .llista-guia dd { text-align: justify; hyphens: auto; overflow-wrap: break-word; }
+/* Narrow columns: browsers have no Catalan hyphenation, so justifying would leave wide gaps. */
+@media (max-width: 600px) { .fitxa-text, .torn-text p, .nota-llarga, .nota-usuari, .ajuda p, .ajuda li, .llista-guia dd { text-align: start; } }
+
 /* ---- peu i avisos */
-.peu { border-top: 1px solid var(--linia); padding: 1rem 1.25rem; font-size: 0.82rem; color: var(--tinta-2); text-align: center; }
+.peu { background: var(--nit); border-top: 3px solid #b3261e; padding: 1.4rem 1.25rem; font-size: 0.85rem; color: var(--crema-2); text-align: center; }
 .avis {
   position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%);
   background: var(--tinta); color: var(--paper); padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.9rem;
@@ -209,6 +228,7 @@ dialog#lector[open] { display: flex; flex-direction: column; overflow: hidden; }
 }
 .pestanyes [role="tab"][aria-selected="true"] { color: var(--tinta); border-color: var(--linia); background: var(--paper); }
 .pestanyes [role="tab"]:hover { color: var(--tinta); }
+@media (max-width: 480px) { .pestanyes { gap: 0; } .pestanyes [role="tab"] { padding: 0.45rem 0.6rem; font-size: 0.9rem; } }
 .comptador { font-weight: 400; color: var(--segell); }
 .vista h2 { margin: 0 0 0.4rem; font-size: 1.3rem; }
 .nota-llarga { color: var(--tinta-2); font-size: 0.92rem; max-width: 70ch; margin: 0 0 1rem; }

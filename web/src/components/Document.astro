@@ -1,0 +1,36 @@
+---
+// Long text page: adds an id to every <h2> and lists them in a table of contents.
+interface Props { llengua: "ca" | "en" }
+const { llengua } = Astro.props;
+const slug = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const index: { id: string; nom: string }[] = [];
+const html = (await Astro.slots.render("default")).replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/g, (_, atributs = "", dins) => {
+  const nom = dins.replace(/<[^>]+>/g, "").trim();
+  const id = slug(nom);
+  index.push({ id, nom });
+  return `<h2${atributs} id="${id}">${dins}</h2>`;
+});
+const etiqueta = llengua === "ca" ? "En aquesta pàgina" : "On this page";
+---
+<div class="contenidor document">
+  <nav class="index" aria-label={etiqueta}>
+    <p>{etiqueta}</p>
+    <ul>{index.map((e) => <li><a href={`#${e.id}`}>{e.nom}</a></li>)}</ul>
+  </nav>
+  <article class="pagina" set:html={html} />
+</div>
+
+<style>
+  .document { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 5rem; align-items: start; }
+  .index { position: sticky; top: 6rem; margin-top: 3.4rem; }
+  .index p { font: 500 0.75rem var(--mono); letter-spacing: 0.06em; color: var(--segell); margin: 0 0 0.6rem; }
+  .index ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linia); }
+  .index li { border-bottom: 1px solid var(--linia); }
+  .index a { display: block; padding: 0.45rem 0; font-size: 0.9rem; line-height: 1.35; color: var(--tinta-2); text-decoration: none; }
+  .index a:hover { color: var(--segell); }
+  @media (max-width: 900px) {
+    .document { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .index { position: static; margin-top: 2rem; }
+  }
+</style>

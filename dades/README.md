@@ -7,11 +7,14 @@ constitution in December 1932 to its last session in October 1938, split into in
 speeches. Each speech is linked to the person who delivers it, to that person's party on the
 date of the speech, and to the office they hold at the time.
 
-- **32,666 speeches** in 259 sessions, 4.57 million words.
-- 98.1% of speeches attributed to an identified person (89 persons).
+- **33,329 speeches** in 259 sessions, 3.92 million words.
+- 864 documents read or printed during the sessions (0.33 million words) and 141 annexes, kept apart
+  from the speeches.
+- 97.7% of speeches attributed to an identified person (89 persons).
 - Source: the *Diari de Sessions del Parlament de Catalunya*, published by the Parliament of
   Catalonia at <https://www.parlament.cat/web/documentacio/recursos-documentals/diari-republica/index.html>,
-  transcribed with a vision-language OCR model (OvisOCR2).
+  transcribed with a vision-language OCR model (OvisOCR2) and corrected automatically (see
+  *Text quality* below).
 
 Part of the VEARLYDEM project (*Voting in Early Democracies: The Case of the Spanish Second
 Republic*), Universitat Pompeu Fabra, funded by the Agencia Estatal de Investigación
@@ -27,12 +30,15 @@ VOICES_REPUBLIC_1932_1938_v1.0/
 ├── LICENSE
 ├── CITATION.cff
 ├── INTERVENCIONS/
-│   ├── intervencions_1932_1938.csv   one row per speech (main dataset)
+│   ├── intervencions_1932_1938.csv   one row per speech or document (main dataset)
 │   └── _persones.csv                 one row per speaker
+├── ANNEXOS/
+│   └── annexos.csv                  laws, budgets, and other annexes of the Diari
 ├── DADES/                   reference tables used to identify speakers and parties
 ├── FONTS_I_REVISIO/
 │   ├── SOURCES_AND_REVIEW.md   sources, doubtful cases, and decisions taken
-│   └── review_cases.csv        the same cases in tabular form
+│   ├── review_cases.csv        the same cases in tabular form
+│   └── ocr_corrections.csv     every correction made to the OCR text
 └── codebook_src/            Quarto source of the codebook
 ```
 
@@ -56,8 +62,25 @@ df <- readr::read_csv("INTERVENCIONS/intervencions_1932_1938.csv")
   by party.
 - Filter on a non-empty `nom_sencer` when an identified speaker is needed, and exclude
   `resolucio == "presidencia_sessio"` to leave out the work of chairing the session.
-- `assignacio_dubtosa` flags the 304 speeches whose attribution has a known limitation (see
+- Exclude `resolucio == "document"` to work with speeches only: documents read or printed during the
+  session are separate rows, with no person or party.
+- `assignacio_dubtosa` flags the 328 speeches whose attribution has a known limitation (see
   `FONTS_I_REVISIO/SOURCES_AND_REVIEW.md`).
+
+## Text quality
+
+The OCR text has been corrected automatically, with 48,341 corrections. The text is
+better than the raw OCR, but **it is not free of errors**.
+
+- It is suitable for word counts, searches, and text-as-data methods.
+- Before quoting a passage, check it against the PDF of the *Diari*.
+- Figures and tables have not been checked. Do not use them without the PDF.
+- `FONTS_I_REVISIO/ocr_corrections.csv` lists every change, so the raw OCR text of every row can be
+  recovered.
+- Speeches, documents, and annexes were separated with automatic rules and a partial review: some may
+  remain together.
+
+The method and its limits are described in `CODEBOOK.pdf`.
 
 ## Licence (proposal)
 

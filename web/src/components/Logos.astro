@@ -1,0 +1,43 @@
+---
+// Institutional logos: UPF and the funders of project PID2023-152743NB-I00.
+// Self-contained: needs only web/public/logos/ and arrel() from lib/i18n.js.
+import { arrel } from "../lib/i18n.js";
+interface Props { llengua: "ca" | "en" }
+const { llengua } = Astro.props;
+const T = {
+  ca: {
+    etiqueta: "Institució i finançament",
+    financat: "Projecte PID2023-152743NB-I00 finançat per:",
+    ministeri: "Ministerio de Ciencia, Innovación y Universidades; cofinançat per la Unió Europea; Agencia Estatal de Investigación",
+  },
+  en: {
+    etiqueta: "Institution and funding",
+    financat: "Project PID2023-152743NB-I00 funded by:",
+    ministeri: "Ministerio de Ciencia, Innovación y Universidades; co-funded by the European Union; Agencia Estatal de Investigación",
+  },
+}[llengua];
+---
+<section class="logos" aria-label={T.etiqueta}>
+  <div class="logos-fila">
+    <img class="logo-upf" src={arrel("logos/upf-logo.png")} width="537" height="201" alt="Universitat Pompeu Fabra, Barcelona" />
+    <div class="logos-financament">
+      <p>{T.financat}</p>
+      <img class="logo-ministeri" src={arrel("logos/ministerio-logo.png")} width="1292" height="253" alt={T.ministeri} />
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Always white, also in the dark theme: the logos have dark text on transparency. */
+  .logos { background: #fff; color: #55514a; border-block: 1px solid var(--linia); padding: 1.25rem; }
+  .logos-fila { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.25rem 3rem; }
+  .logos img { display: block; height: auto; max-width: 100%; }
+  .logo-upf { width: 200px; }
+  .logos-financament { max-width: 100%; border-left: 1px solid #d8cfbb; padding-left: 3rem; }
+  .logos-financament p { margin: 0 0 0.5rem; font: 0.78rem/1.4 var(--mono); }
+  .logo-ministeri { width: 320px; }
+  @media (max-width: 720px) {
+    .logos-fila { flex-direction: column; }
+    .logos-financament { border-left: 0; padding-left: 0; }
+  }
+</style>

@@ -1,0 +1,35 @@
+---
+// Home page hero: the 83 seats of the Parliament, as an arch around the title.
+// Party of each member on the date shown; filled seat = party in government.
+import { ginys } from "../lib/dades.js";
+import { COLORS, ORDRE } from "../lib/partits.js";
+interface Props { data: string }
+const { data } = Astro.props;
+const h = ginys.hemicicle;
+
+const partitA = (d) => h.canvis.reduce((p, c) => (c.nom === d.nom && c.data <= data ? c.party : p), d.party);
+const govern = new Set(h.governs.find((g) => g.partits.length && g.inici <= data && data <= g.fi)?.partits ?? []);
+const ordre = (p) => (ORDRE.indexOf(p) + 100) % 100;
+const dips = h.diputats.map(partitA).sort((a, b) => ordre(a) - ordre(b));
+
+const FILES = [0.72, 0.86, 1];
+const R = 540;
+const suma = FILES.reduce((a, b) => a + b, 0);
+const per = FILES.map((r) => Math.round((dips.length * r) / suma));
+per[2] += dips.length - per.reduce((a, b) => a + b, 0);
+const seients = FILES.flatMap((r, i) =>
+  Array.from({ length: per[i] }, (_, j) => {
+    const a = Math.PI * (1 - j / (per[i] - 1));
+    return { x: r * R * Math.cos(a), y: -r * R * Math.sin(a), a, r };
+  }),
+).sort((p, q) => q.a - p.a || p.r - q.r);
+---
+<svg viewBox="-560 -560 1120 580" aria-hidden="true">
+  {seients.map((s, i) => (
+    <circle cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r="14" stroke={COLORS[dips[i]]} fill={govern.has(dips[i]) ? COLORS[dips[i]] : "none"} stroke-width="4" />
+  ))}
+</svg>
+
+<style>
+  svg { display: block; width: 100%; height: auto; }
+</style>

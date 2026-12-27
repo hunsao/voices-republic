@@ -1,0 +1,142 @@
+{
+  "francesc_macia_i_llussa": {
+    "fitxer": "francesc_macia_i_llussa.jpg",
+    "ample": 451,
+    "alt_px": 605,
+    "alt": {
+      "ca": "Retrat de Francesc Macià",
+      "en": "Portrait of Francesc Macià"
+    },
+    "titol": "Wikimedia Commons (Espai Macià, Arxiu Josep Segura)",
+    "font_url": "https://commons.wikimedia.org/wiki/File:Macia_2a_tongada_scans_003_editora_8_44_1.jpg",
+    "autor": {
+      "ca": "Postal fotogràfica, 1925",
+      "en": "Photographic postcard, 1925"
+    },
+    "llicencia": {
+      "ca": "Domini públic, segons Wikimedia Commons",
+      "en": "Public domain, according to Wikimedia Commons"
+    },
+    "llicencia_url": null
+  },
+  "josep_tarradellas_i_joan": {
+    "fitxer": "josep_tarradellas_i_joan.jpg",
+    "ample": 155,
+    "alt_px": 194,
+    "alt": {
+      "ca": "Retrat de Josep Tarradellas",
+      "en": "Portrait of Josep Tarradellas"
+    },
+    "titol": "Wikimedia Commons (Mundo Gráfico, 29-07-1931)",
+    "font_url": "https://commons.wikimedia.org/wiki/File:Tarradellas1931.JPG",
+    "autor": {
+      "ca": "Autor desconegut, 1931; retallada",
+      "en": "Unknown author, 1931; cropped"
+    },
+    "llicencia": {
+      "ca": "Domini públic, segons Wikimedia Commons",
+      "en": "Public domain, according to Wikimedia Commons"
+    },
+    "llicencia_url": null
+  },
+  "lluis_companys_i_jover": {
+    "fitxer": "lluis_companys_i_jover.jpg",
+    "ample": 100,
+    "alt_px": 135,
+    "alt": {
+      "ca": "Retrat de Lluís Companys",
+      "en": "Portrait of Lluís Companys"
+    },
+    "titol": "Parlament de Catalunya, Diputats (1932-1939)",
+    "font_url": "https://www.parlament.cat/web/documentacio/recursos-documentals/diputats-republica/index.html?p_id=EXPOSICIONS_11",
+    "autor": {
+      "ca": "Autor no indicat",
+      "en": "Author not stated"
+    },
+    "llicencia": {
+      "ca": "La font no n'indica la llicència",
+      "en": "The source does not state a licence"
+    },
+    "llicencia_url": null
+  },
+  "josep_andreu_i_abello": {
+    "fitxer": "josep_andreu_i_abello.jpg",
+    "ample": 100,
+    "alt_px": 141,
+    "alt": {
+      "ca": "Retrat de Josep Andreu i Abelló",
+      "en": "Portrait of Josep Andreu i Abelló"
+    },
+    "titol": "Parlament de Catalunya, Diputats (1932-1939)",
+    "font_url": "https://www.parlament.cat/web/documentacio/recursos-documentals/diputats-republica/index.html?p_id=EXPOSICIONS_11",
+    "autor": {
+      "ca": "Autor no indicat",
+      "en": "Author not stated"
+    },
+    "llicencia": {
+      "ca": "La font no n'indica la llicència",
+      "en": "The source does not state a licence"
+    },
+    "llicencia_url": null
+  },
+  "goncal_yvars_i_meseguer": {
+    "fitxer": "goncal_yvars_i_meseguer.jpg",
+    "ample": 100,
+    "alt_px": 144,
+    "alt": {
+      "ca": "Retrat de Gonçal Yvars i Meseguer",
+      "en": "Portrait of Gonçal Yvars i Meseguer"
+    },
+    "titol": "Parlament de Catalunya, Diputats (1932-1939)",
+    "font_url": "https://www.parlament.cat/web/documentacio/recursos-documentals/diputats-republica/index.html?p_id=EXPOSICIONS_11",
+    "autor": {
+      "ca": "Autor no indicat",
+      "en": "Author not stated"
+    },
+    "llicencia": {
+      "ca": "La font no n'indica la llicència",
+      "en": "The source does not state a licence"
+    },
+    "llicencia_url": null
+  },
+  "francesc_viadiu_i_vendrell": {
+    "fitxer": "francesc_viadiu_i_vendrell.jpg",
+    "ample": 100,
+    "alt_px": 141,
+    "alt": {
+      "ca": "Retrat de Francesc Viadiu i Vendrell",
+      "en": "Portrait of Francesc Viadiu i Vendrell"
+    },
+    "titol": "Parlament de Catalunya, Diputats (1932-1939)",
+    "font_url": "https://www.parlament.cat/web/documentacio/recursos-documentals/diputats-republica/index.html?p_id=EXPOSICIONS_11",
+    "autor": {
+      "ca": "Autor no indicat",
+      "en": "Author not stated"
+    },
+    "llicencia": {
+      "ca": "La font no n'indica la llicència",
+      "en": "The source does not state a licence"
+    },
+    "llicencia_url": null
+  },
+  "joan_casanelles_i_ibars": {
+    "fitxer": "joan_casanelles_i_ibars.jpg",
+    "ample": 100,
+    "alt_px": 159,
+    "alt": {
+      "ca": "Retrat de Joan Casanelles i Ibars",
+      "en": "Portrait of Joan Casanelles i Ibars"
+    },
+    "titol": "Parlament de Catalunya, Diputats (1932-1939)",
+    "font_url": "https://www.parlament.cat/web/documentacio/recursos-documentals/diputats-republica/index.html?p_id=EXPOSICIONS_11",
+    "autor": {
+      "ca": "Autor no indicat",
+      "en": "Author not stated"
+    },
+    "llicencia": {
+      "ca": "La font no n'indica la llicència",
+      "en": "The source does not state a licence"
+    },
+    "llicencia_url": null
+  }
+}

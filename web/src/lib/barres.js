@@ -1,6 +1,7 @@
 // Gràfic de barres mensual en SVG (cadena). Es fa servir al servidor (Astro) i al navegador.
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export const SUSPENSIO = ["1934-11", "1936-02"];
+export const MINIM = 100; // intervencions per mes per mostrar-ne la proporció
 
 function pas(max) {
   if (max <= 0) return 1;

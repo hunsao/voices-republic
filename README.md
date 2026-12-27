@@ -14,6 +14,7 @@ voices-republic/
 ├── build/      scripts Python: dades/ → generated/
 │   ├── importa.py     copia la versió publicada i extreu les URL dels PDF del Parlament
 │   ├── build_db.py    construeix la base de l'explorador, el manifest i els JSON de la web
+│   ├── importa_veus.py  passa els clips de TTS_IIREP a la pàgina «Veus (IA)»
 │   └── termes.json    termes suggerits de «Quan es va parlar de…?»
 ├── generated/  productes del build (no es pugen al repositori)
 ├── web/        lloc del projecte, Astro, CA + EN
@@ -100,14 +101,34 @@ npm run build:tot  # web + explorador a web/dist/ (l'explorador queda a /explora
 npm run preview    # serveix web/dist/
 ```
 
-- Pàgines: inici (xifres, hemicicle amb lliscador de data, «Quan es va parlar de…?», cronologia,
-  qui parla), Mètode, Dades (remet al dipòsit de CORA i al paquet d'R `parlcat2Rep`; el lloc no
-  serveix els CSV) i Cita. Totes en
+- Pàgines: Inici (portada, etapes, cercador i entrades), El Parlament (hemicicle amb lliscador de
+  data i cronologia), Els debats («Quan es va parlar de…?» i qui parla), Mètode, Dades (remet al dipòsit de CORA i al paquet d'R `parlcat2Rep`; el lloc no
+  serveix els CSV), Cita i Veus (IA). Totes en
   `/ca/` i `/en/`; l'arrel redirigeix segons la llengua del navegador.
 - Les xifres i els gràfics surten de `generated/manifest.json` i `generated/ginys/`, llegits en
   el build: no hi ha cap xifra escrita a mà.
 - `web/src/lib/partits.js` és una còpia de `explorador/src/partits.js`: els colors han de coincidir.
 - Quan el dipòsit de CORA sigui públic, n'hi ha prou d'omplir `url` i `doi` a `web/src/lib/publicacio.js`.
+
+- Estètica: inspirada en l'Electoral Atlas of the Second Republic. Els colors i les lletres són a
+  l'inici de `web/src/styles/global.css` i es repeteixen a `explorador/src/style.css`: si en canvies
+  un, canvia'l als dos llocs. Logos: `web/src/components/Logos.astro` i `web/public/logos/`.
+
+### Veus (IA)
+
+`/ca/veus/` i `/en/veus/` són un divertimento: fragments d'intervencions llegits per veus
+sintètiques. No formen part del corpus. Els clips venen del projecte TTS_IIREP:
+
+```sh
+python build/importa_veus.py --tts <carpeta TTS_IIREP>   # necessita ffmpeg i generated/corpus.sqlite
+```
+
+L'script escriu els MP3 a `web/public/veus/audio/` i `web/src/data/veus.json`. S'atura si un clip no
+correspon a la persona o al text del corpus. Cal tornar-lo a executar si canvia la base. Els títols
+dels clips són a `web/src/pages/[lang]/veus.astro`; les fotos, a `web/public/veus/fotos/`, amb la font
+i la llicència a `web/src/data/veus_fotos.json`.
+
+**Abans de publicar:** la font de cinc de les fotos (Parlament de Catalunya) no n'indica la llicència.
 
 ## Publicació
 
@@ -122,3 +143,14 @@ En local, a Git Bash, cal `MSYS_NO_PATHCONV=1` perquè no converteixi `BASE_PATH
 
 - Codi: MIT (`LICENSE`).
 - Dades i documentació del corpus: CC BY 4.0 (`dades/LICENSE`).
+
+## Versió de les dades
+
+El web fa servir el corpus v5.4. Els canvis de cada versió són a `dades/CHANGELOG.md`.
+
+- `dades/` és una còpia del paquet publicable (sense `codebook_src/`), més `sessions_pdf.csv`.
+- **Documents** (`resolucio = 'document'`, 864) i **annexos** (`resolucio = 'annex'`, 141, de `dades/ANNEXOS/annexos.csv`):
+  no compten a cap xifra. Els documents surten al seu lloc i els annexos, al final de la sessió. A l'explorador es
+  cerquen marcant «Incloure els documents i els annexos».
+- Els identificadors de les intervencions canvien a cada versió del corpus. Quan canviïn, cal tornar a executar
+  `importa_veus.py`, perquè els enllaços de `web/src/data/veus.json` hi apunten.

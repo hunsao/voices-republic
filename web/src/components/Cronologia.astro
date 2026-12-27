@@ -2,13 +2,13 @@
 // Cronologia: sessions per mes, governs i presidents del Parlament. SVG generat en el build.
 import { ginys } from "../lib/dades.js";
 import { SUSPENSIO } from "../lib/barres.js";
-import { nomGovern, direccio, NOTA_GOVERNS } from "../lib/governs.js";
+import { nomGovern, direccio } from "../lib/governs.js";
 interface Props { llengua: "ca" | "en" }
 const { llengua } = Astro.props;
 const c = ginys.cronologia;
 const T = {
-  ca: { sessions: "Sessions per mes", governs: "Governs", presidents: "Presidència del Parlament", suspensio: "Parlament suspès", etiqueta: "Cronologia: sessions per mes, governs i presidents del Parlament, 1932–1938", nota: "Els governs surten de governs.csv. No hi ha sessions el 1935, ni entre juliol de 1936 i agost de 1937." },
-  en: { sessions: "Sessions per month", governs: "Governments", presidents: "Speaker of Parliament", suspensio: "Parliament suspended", etiqueta: "Timeline: sessions per month, governments and Speakers of Parliament, 1932–1938", nota: "Governments come from governs.csv. There are no sessions in 1935, nor between July 1936 and August 1937." },
+  ca: { sessions: "Sessions per mes", governs: "Governs", presidents: "Presidència del Parlament", suspensio: "Parlament suspès", etiqueta: "Cronologia: sessions per mes, governs i presidents del Parlament, 1932–1938", nota: "No hi ha sessions el 1935, ni entre juliol de 1936 i agost de 1937." },
+  en: { sessions: "Sessions per month", governs: "Governments", presidents: "Speaker of Parliament", suspensio: "Parliament suspended", etiqueta: "Timeline: sessions per month, governments and Speakers of Parliament, 1932–1938", nota: "There are no sessions in 1935, nor between July 1936 and August 1937." },
 }[llengua];
 
 const W = 900, ML = 46, MR = 8;
@@ -39,7 +39,7 @@ const fmt = (d) => new Intl.DateTimeFormat(llengua === "ca" ? "ca-ES" : "en-GB",
 const curt = (nom) => nom.split(" i ")[0];
 ---
 <figure class="cronologia">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={T.etiqueta}>
+  <div class="grafic-desplaca"><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={T.etiqueta}>
     {s0 >= 0 && <rect x={ML + s0 * bw} y={TOP - 6} width={(s1 - s0 + 1) * bw} height={H - TOP - 18} class="g-suspensio" />}
     {s0 >= 0 && <text x={ML + ((s0 + s1 + 1) / 2) * bw} y={TOP + 8} text-anchor="middle" class="g-nota">{T.suspensio}</text>}
     <text x={ML} y={TOP - 8} class="g-titol">{T.sessions}</text>
@@ -71,19 +71,15 @@ const curt = (nom) => nom.split(" i ")[0];
           <rect x={x0} y={YP} width={x1 - x0} height={HP} class={i % 2 ? "g-pres g-pres-b" : "g-pres"}>
             <title>{`${p.nom} (${p.party}) · ${fmt(p.inici)} – ${p.fi ? fmt(p.fi) : "…"}`}</title>
           </rect>
-          {x1 - x0 > 70 && <text x={x0 + 5} y={YP + 14} class="g-etiq">{curt(p.nom)}</text>}
+          {x1 - x0 > 60 && <text x={x0 + 5} y={YP + 14} class="g-etiq">{x1 - x0 > 95 ? curt(p.nom) : curt(p.nom).split(" ").at(-1)}</text>}
         </g>
       );
     })}
-  </svg>
-  <figcaption class="nota">{T.nota} {NOTA_GOVERNS[llengua]}</figcaption>
-  <ul class="cron-llista">
-    {governs.map((g) => <li><strong>{nomGovern(g, llengua)}</strong> · {fmt(g.inici)} – {fmt(g.fi)} · {direccio(g, llengua)}</li>)}
-  </ul>
+  </svg></div>
+  <figcaption class="nota">{T.nota}</figcaption>
 </figure>
 
 <style>
   .cronologia { margin: 0; }
   .cronologia svg { width: 100%; height: auto; display: block; }
-  .cron-llista { columns: 2 280px; font-size: 0.82rem; color: var(--tinta-2); padding-left: 1.1rem; }
 </style>

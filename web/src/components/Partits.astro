@@ -1,0 +1,81 @@
+---
+// Table of parties: what each one was, its seats and its years in government.
+import { partits } from "../lib/dades.js";
+import { colorPartit } from "../lib/partits.js";
+import { DESCRIPCIONS } from "../lib/descripcions-partits.js";
+interface Props { llengua: "ca" | "en" }
+const { llengua } = Astro.props;
+const T = {
+  ca: {
+    partit: "Partit", que: "Què era", escons: "Escons", govern: "Al govern", mai: "Mai", font: "Font",
+    grups: ["Elegits el 1932", "Nascuts durant la legislatura", "Al govern durant la guerra, sense diputats"],
+    des: { PNRE: "des del 1933", PSUC: "des del 1936" },
+    nota: "Escons segons la Relació de diputats del Parlament. Les descripcions són un resum propi a partir de l'Enciclopèdia Catalana; cada fila enllaça l'article.",
+  },
+  en: {
+    partit: "Party", que: "What it was", escons: "Seats", govern: "In government", mai: "Never", font: "Source",
+    grups: ["Elected in 1932", "Formed during the term", "In government during the war, with no members"],
+    des: { PNRE: "from 1933", PSUC: "from 1936" },
+    nota: "Seats follow the Parliament's list of members. The descriptions are our own summary based on the Enciclopèdia Catalana; each row links to its article (in Catalan).",
+  },
+}[llengua];
+
+// "1932|1933|1936" → "1932–1933, 1936"
+function anys(text) {
+  const trams = [];
+  for (const a of text.split("|").filter(Boolean).map(Number)) {
+    const t = trams.at(-1);
+    if (t && t[1] === a - 1) t[1] = a; else trams.push([a, a]);
+  }
+  return trams.map(([a, b]) => (a === b ? `${a}` : `${a}\u2060–\u2060${b}`)).join(", ") || T.mai;
+}
+const elegits = Object.keys(DESCRIPCIONS).filter((s) => Number(partits[s].diputats_fullet) > 0)
+  .sort((a, b) => partits[b].diputats_fullet - partits[a].diputats_fullet);
+// PNRE and PSUC won no seats in 1932: five members moved to each (canvis_partit.csv).
+const files = [
+  elegits.map((s) => ({ s, n: partits[s].diputats_fullet })),
+  ["PNRE", "PSUC"].map((s) => ({ s, n: 5 })),
+  ["CNT", "POUM"].map((s) => ({ s, n: 0 })),
+];
+---
+<table class="taula taula-partits">
+  <thead><tr><th scope="col">{T.partit}</th><th scope="col">{T.que}</th><th scope="col" class="num">{T.escons}</th><th scope="col">{T.govern}</th></tr></thead>
+  {files.map((grup, i) => (
+    <tbody>
+      <tr class="grup"><th scope="colgroup" colspan="4">{T.grups[i]}</th></tr>
+      {grup.map(({ s, n }) => (
+        <tr>
+          <th scope="row"><span class="partit" style={`--c:${colorPartit(s)}`}>{s}</span><span class="nom">{partits[s].nom}</span></th>
+          <td class="que">{DESCRIPCIONS[s][llengua]} <a href={DESCRIPCIONS[s].font} aria-label={`${T.font}: ${partits[s].nom}`}>{T.font}</a></td>
+          <td class="num" data-t={T.escons}><span><b>{n}</b>{T.des[s] && <small>{T.des[s]}</small>}</span></td>
+          <td class="gov" data-t={T.govern}>{anys(partits[s].anys_al_govern)}</td>
+        </tr>
+      ))}
+    </tbody>
+  ))}
+</table>
+<p class="nota">{T.nota}</p>
+
+<style>
+  .taula-partits { font-size: 0.95rem; }
+  .taula-partits th[scope="row"] { width: 15rem; font-weight: 600; padding-left: 0; }
+  .taula-partits th, .taula-partits td { padding-block: 0.7rem; }
+  .taula-partits thead th:first-child { padding-left: 0; }
+  .taula-partits .nom { display: block; margin-top: 0.3rem; line-height: 1.35; }
+  .taula-partits .que { line-height: 1.5; text-align: start; }
+  .taula-partits .que a { font-size: 0.85rem; white-space: nowrap; }
+  .taula-partits small { display: block; color: var(--tinta-2); white-space: nowrap; }
+  .taula-partits .gov { width: 8.5rem; }
+  .taula-partits .grup th { font: 500 0.8rem var(--mono); color: var(--segell); padding: 1.3rem 0 0.35rem; }
+  @media (max-width: 700px) {
+    .taula-partits thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .taula-partits, .taula-partits tbody, .taula-partits tr, .taula-partits th, .taula-partits td { display: block; }
+    .taula-partits tr { border-bottom: 1px solid var(--linia); padding: 0.7rem 0; }
+    .taula-partits tr.grup { padding: 0; }
+    .taula-partits th, .taula-partits td { border: 0; padding: 0.15rem 0; }
+    .taula-partits th[scope="row"], .taula-partits .gov { width: auto; }
+    .taula-partits td.num { text-align: start; }
+    .taula-partits td[data-t]::before { content: attr(data-t) ": "; color: var(--tinta-2); }
+    .taula-partits small { display: inline; margin-left: 0.3rem; }
+  }
+</style>

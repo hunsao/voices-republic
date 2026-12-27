@@ -1,10 +1,12 @@
 ---
 import Base from "../../layouts/Base.astro";
+import PortadaHemicicle from "../../components/PortadaHemicicle.astro";
 import Hemicicle from "../../components/Hemicicle.astro";
-import Termes from "../../components/Termes.astro";
-import Cronologia from "../../components/Cronologia.astro";
-import Oradors from "../../components/Oradors.astro";
-import { manifest, fmtNum } from "../../lib/dades.js";
+import MiniBarres from "../../components/MiniBarres.astro";
+import MiniOradors from "../../components/MiniOradors.astro";
+import Logos from "../../components/Logos.astro";
+import { manifest, ginys, fmtNum } from "../../lib/dades.js";
+import { MINIM } from "../../lib/barres.js";
 import { ruta, explorador } from "../../lib/i18n.js";
 
 export function getStaticPaths() {
@@ -12,154 +14,274 @@ export function getStaticPaths() {
 }
 const llengua = Astro.params.lang as "ca" | "en";
 const x = manifest.xifres;
-const milions = new Intl.NumberFormat(llengua === "ca" ? "ca-ES" : "en-GB", { maximumFractionDigits: 2 }).format(x.paraules / 1e6);
-const pct = new Intl.NumberFormat(llengua === "ca" ? "ca-ES" : "en-GB", { maximumFractionDigits: 1 }).format(x.identificades_pct);
+const loc = llengua === "ca" ? "ca-ES" : "en-GB";
+const nf = new Intl.NumberFormat(loc, { maximumFractionDigits: 1 });
+const milions = new Intl.NumberFormat(loc, { maximumFractionDigits: 2 }).format(x.paraules / 1e6);
+
+// Seats in the hero: first session of the Companys government, as in the hemicycle's default view.
+const { sessions } = ginys.hemicicle;
+const dataEscons = sessions.find((s) => s >= "1934-01-03");
+const dataLlarga = new Intl.DateTimeFormat(loc, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${dataEscons}T00:00:00Z`));
+const compta = (des, fins) => sessions.filter((s) => s >= des && s < fins).length;
+const etapes = [compta("1932", "1935"), compta("1936", "1937"), compta("1937", "1939")];
+if (etapes.reduce((a, b) => a + b, 0) !== x.sessions) throw new Error("The three periods do not add up to all sessions");
 
 const T = {
   ca: {
-    titol: "Les veus del Parlament de Catalunya, 1932–1938",
+    titol: "El Parlament de Catalunya, 1932–1938",
     descripcio: "Corpus de les intervencions al Parlament de Catalunya (1932–1938): totes les sessions del Diari de Sessions, intervenció per intervenció, amb l'orador i el seu partit.",
-    sub: "Totes les sessions del Diari de Sessions, des de la constitució del Parlament el desembre de 1932 fins a l'última sessió, l'octubre de 1938, dividides en intervencions. Cada intervenció indica qui parla, amb quin partit i, si escau, amb quin càrrec.",
+    nom: ["Veus de la", "República"],
+    sub: "Tot el que es va dir al Parlament de Catalunya, 1932–1938",
+    escons: `Els ${x.diputats} escons, ${dataLlarga}. Ple: partit al govern. Buit: oposició.`,
     xifres: [
       [fmtNum(x.intervencions, "ca"), "intervencions"],
       [fmtNum(x.sessions, "ca"), "sessions"],
       [`${milions} M`, "paraules"],
       [fmtNum(x.persones, "ca"), "oradors identificats"],
-      [`${pct} %`, "intervencions amb orador identificat"],
     ],
-    explorar: "Obrir l'explorador",
-    descarregar: "On són les dades",
-    h_hemi: "El Parlament, dia a dia",
-    e_hemi: "Moveu el lliscador per les 259 sessions: el color de cada escó és el partit del diputat en aquella data, i el farciment indica si el partit era al govern.",
-    h_termes: "Quan es va parlar de…?",
-    e_termes: "Alguns dels grans temes de la legislatura, mes a mes. Cada corba és una cerca que podeu obrir, i modificar, a l'explorador.",
-    h_cron: "Sis anys, dues interrupcions",
-    e_cron: "El Parlament va funcionar amb normalitat el 1933 i el 1934. Després dels Fets d'Octubre va quedar suspès fins al febrer de 1936, i durant la guerra només es va reunir de manera esporàdica.",
-    h_oradors: "Qui parla",
-    e_oradors: "Una cambra dominada per ERC en escons, però on la Lliga, a l'oposició, va parlar molt per sobre del seu pes.",
-    h_comenca: "Per on començar",
-    camins: [
-      ["Cerqueu", "L'explorador funciona al navegador: cerca de text complet, filtres per orador, partit i govern, lectura en context i exportació.", "explorador"],
-      ["Analitzeu", "El dataset complet és a CORA, amb DOI, i també es pot fer servir des d'R amb el paquet parlcat2Rep.", "dades"],
-      ["Entengueu-ne les decisions", "Com s'ha fet l'OCR, com s'assigna cada intervenció a una persona i a un partit, i quins límits té.", "metode"],
+    a_cerca: "Explorador",
+    h_cerca: "Què s'hi va dir?",
+    camp: "Cerqueu una paraula o una frase als debats",
+    cerca: "Cercar",
+    proveu: "O comenceu per un tema:",
+    a_projecte: "El projecte",
+    h_projecte: "Les sessions senceres, intervenció per intervenció",
+    projecte: [
+      "Veus de la República reuneix totes les sessions del Diari de Sessions, des de la constitució del Parlament el desembre de 1932 fins a l'última sessió, l'octubre de 1938. El text està dividit en intervencions, i cadascuna indica qui parla, amb quin partit i, si escau, amb quin càrrec.",
+      `El ${nf.format(x.identificades_pct)} % de les intervencions tenen un orador identificat.`,
     ],
+    sessions: "sessions",
+    etapes: [
+      ["1932–34", "La legislatura", "El Parlament es constitueix el desembre de 1932 i treballa amb normalitat fins als Fets d'Octubre de 1934, quan queda suspès."],
+      ["1936", "La tornada", "La cambra es torna a reunir el febrer de 1936. L'activitat regular s'atura el juliol, amb l'esclat de la guerra."],
+      ["1937–38", "La guerra", "Només es reuneix de manera esporàdica. L'última sessió és la de l'1 d'octubre de 1938."],
+    ],
+    a_grafics: "Gràfics",
+    h_grafics: "El Parlament en quatre gràfics",
+    grafics: [
+      ["parlament", "h-hemi", "Qui hi seia", "L'hemicicle, sessió a sessió: el partit de cada diputat i, amb l'escó ple, qui era al govern.", "Veure l'hemicicle complet"],
+      ["parlament", "h-cron", "Quan es va reunir", "Les sessions de cada mes. A la pàgina hi trobareu també els governs i els presidents.", "Veure la cronologia"],
+      ["debats", "h-termes", "De què es va parlar", "Vuit grans temes, de l'Estatut a la guerra: intervencions per cada 1.000, mes a mes.", "Veure tots els temes"],
+      ["debats", "h-oradors", "Qui va parlar més", "Els oradors i els partits amb més paraules, sense comptar qui presidia la sessió.", "Veure la llista sencera"],
+    ],
+    a_recerca: "Per a la recerca",
+    h_recerca: "Fer servir el corpus",
+    recerca: [
+      ["dades", "Dades", "On són els fitxers, diccionari de variables i exemples en R i Python."],
+      ["metode", "Mètode", "Com s'ha fet l'OCR, com s'assigna cada intervenció i quins límits té."],
+      ["cita", "Cita", "La referència del dataset en text, BibTeX i RIS."],
+    ],
+    veus: "I si els poguéssim sentir?",
+    veus_text: "Un divertimento: fragments dels debats llegits per veus sintètiques.",
+    veus_enllac: "Escoltar les veus (IA)",
   },
   en: {
     titol: "Every speech in the Parliament of Catalonia, 1932–1938",
     descripcio: "A speech corpus of the Parliament of Catalonia (1932–1938): every session of the Diari de Sessions, speech by speech, with the speaker and their party.",
-    sub: "Every session of the Diari de Sessions, from the constitution of the Parliament in December 1932 to its last session in October 1938, split into speeches. Each speech records who speaks, for which party and, where relevant, in which office.",
+    nom: ["Voices of the", "Republic"],
+    sub: "Every speech in the Parliament of Catalonia, 1932–1938",
+    escons: `The ${x.diputats} seats, ${dataLlarga}. Filled: party in government. Hollow: opposition.`,
     xifres: [
       [fmtNum(x.intervencions, "en"), "speeches"],
       [fmtNum(x.sessions, "en"), "sessions"],
       [`${milions} M`, "words"],
       [fmtNum(x.persones, "en"), "identified speakers"],
-      [`${pct}%`, "speeches with an identified speaker"],
     ],
-    explorar: "Open the explorer",
-    descarregar: "Get the data",
-    h_hemi: "The Parliament, day by day",
-    e_hemi: "Move the slider through the 259 sessions: each seat's colour is the member's party on that date, and a filled seat means the party was in government.",
-    h_termes: "When did they talk about…?",
-    e_termes: "Some of the major topics of the legislature, month by month. Each curve is a search you can open, and change, in the explorer.",
-    h_cron: "Six years, two interruptions",
-    e_cron: "The Parliament worked normally in 1933 and 1934. After the events of October 1934 it was suspended until February 1936, and during the war it met only sporadically.",
-    h_oradors: "Who speaks",
-    e_oradors: "A chamber dominated by ERC in seats, but where the Lliga, in opposition, spoke well above its weight.",
-    h_comenca: "Where to start",
-    camins: [
-      ["Search", "The explorer runs in your browser: full-text search, filters by speaker, party and government, reading in context, and export.", "explorador"],
-      ["Analyse", "The full dataset is in CORA, with a DOI, and can also be used from R with the parlcat2Rep package.", "dades"],
-      ["Understand the decisions", "How the OCR was done, how each speech is assigned to a person and a party, and what the limits are.", "metode"],
+    a_cerca: "Explorer",
+    h_cerca: "What did they say?",
+    camp: "Search the debates for a word or phrase (in Catalan)",
+    cerca: "Search",
+    proveu: "Or start from a topic:",
+    a_projecte: "The project",
+    h_projecte: "Everything said in the chamber, speech by speech",
+    projecte: [
+      "Voices of the Republic brings together every session of the Diari de Sessions, from the constitution of the Parliament in December 1932 to its last session in October 1938. The text is split into speeches, and each one records who speaks, for which party and, where relevant, in which office.",
+      `${nf.format(x.identificades_pct)}% of speeches have an identified speaker.`,
     ],
+    sessions: "sessions",
+    etapes: [
+      ["1932–34", "The legislature", "The Parliament is constituted in December 1932 and works normally until the events of October 1934, when it is suspended."],
+      ["1936", "The return", "The chamber meets again in February 1936. Regular activity stops in July, when the war breaks out."],
+      ["1937–38", "The war", "It meets only sporadically. The last session is that of 1 October 1938."],
+    ],
+    a_grafics: "Charts",
+    h_grafics: "The Parliament in four charts",
+    grafics: [
+      ["parlament", "h-hemi", "Who sat there", "The chamber, session by session: each member's party and, with a filled seat, who was in government.", "See the full chamber"],
+      ["parlament", "h-cron", "When it met", "The sessions held each month. The page also shows governments and Speakers.", "See the timeline"],
+      ["debats", "h-termes", "What they talked about", "Eight major topics, from the Statute to the war: speeches per 1,000, month by month.", "See all the topics"],
+      ["debats", "h-oradors", "Who spoke the most", "The speakers and parties with the most words, leaving out whoever was chairing.", "See the full list"],
+    ],
+    a_recerca: "For research",
+    h_recerca: "Using the corpus",
+    recerca: [
+      ["dades", "Data", "Where the files are, variable dictionary, and examples in R and Python."],
+      ["metode", "Method", "How the OCR was done, how each speech is assigned, and what the limits are."],
+      ["cita", "Cite", "The dataset reference as text, BibTeX and RIS."],
+    ],
+    veus: "What if we could hear them?",
+    veus_text: "Just for fun: passages from the debates read by synthetic voices.",
+    veus_enllac: "Listen to the voices (AI)",
   },
 }[llengua];
-const enllacCami = (c) => (c === "explorador" ? explorador(llengua) : ruta(llengua, c));
+
+// Series for the small charts. Topics use the same rule as «Quan es va parlar de…?»: months with
+// fewer than MINIM speeches are not shown.
+const suspes = llengua === "ca" ? "Parlament suspès" : "Parliament suspended";
+const nomMes = (m) => new Intl.DateTimeFormat(loc, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}-01T00:00:00Z`));
+const maxim = (v) => v.indexOf(Math.max(...v));
+const c = ginys.cronologia;
+const serieSessions = {
+  nom: "",
+  valors: c.sessions,
+  inici: maxim(c.sessions),
+  textos: c.mesos.map((m, i) => `${nomMes(m)}: ${c.sessions[i]} ${c.sessions[i] === 1 ? (llengua === "ca" ? "sessió" : "session") : T.sessions}`),
+};
+const tm = ginys.termes;
+const poques = llengua === "ca" ? "poques intervencions" : "few speeches";
+const seriesTemes = tm.termes.map((t) => {
+  const valors = t.n.map((n, i) => (tm.intervencions[i] >= MINIM ? (1000 * n) / tm.intervencions[i] : 0));
+  return {
+    nom: t[llengua],
+    valors,
+    inici: maxim(valors),
+    textos: tm.mesos.map((m, i) => `${nomMes(m)}: ${tm.intervencions[i] === 0 ? (llengua === "ca" ? "sense sessions" : "no sessions") : tm.intervencions[i] < MINIM ? poques : `${nf.format(valors[i])} ${llengua === "ca" ? "de cada" : "per"} ${fmtNum(1000, llengua)}`}`),
+  };
+});
+
 ---
-<Base llengua={llengua} titol={`Voices of the Republic — ${T.titol}`} descripcio={T.descripcio}>
+<Base llengua={llengua} titol={`${T.nom.join(" ")} — ${T.titol}`} descripcio={T.descripcio}>
   <section class="portada">
     <div class="contenidor">
-      <div class="portada-text">
-        <p class="avantitol">Voices of the Republic</p>
-        <h1>{T.titol}</h1>
-        <p class="entradeta">{T.sub}</p>
-        <div class="portada-botons">
-          <a class="boto boto-ple" href={explorador(llengua)}>{T.explorar}</a>
-          <a class="boto boto-buit" href={ruta(llengua, "dades")}>{T.descarregar}</a>
+      <div class="arc">
+        <PortadaHemicicle data={dataEscons} />
+        <div class="arc-text">
+          <h1>{T.nom[0]} <em>{T.nom[1]}</em></h1>
+          <p>{T.sub}</p>
         </div>
       </div>
+      <p class="escons-nota"><a href={ruta(llengua, "parlament")}>{T.escons}</a></p>
       <dl class="xifres">
         {T.xifres.map(([v, e]) => <div><dt>{e}</dt><dd>{v}</dd></div>)}
       </dl>
     </div>
   </section>
 
-  <section class="seccio" aria-labelledby="h-hemi">
-    <div class="contenidor">
-      <h2 id="h-hemi">{T.h_hemi}</h2>
-      <p class="entradeta">{T.e_hemi}</p>
-      <Hemicicle llengua={llengua} />
-    </div>
-  </section>
+  <Logos llengua={llengua} />
 
-  <section class="seccio" aria-labelledby="h-termes">
+  <section class="seccio" aria-labelledby="h-projecte">
     <div class="contenidor">
-      <h2 id="h-termes">{T.h_termes}</h2>
-      <p class="entradeta">{T.e_termes}</p>
-      <Termes llengua={llengua} />
-    </div>
-  </section>
-
-  <section class="seccio" aria-labelledby="h-cron">
-    <div class="contenidor">
-      <h2 id="h-cron">{T.h_cron}</h2>
-      <p class="entradeta">{T.e_cron}</p>
-      <Cronologia llengua={llengua} />
-    </div>
-  </section>
-
-  <section class="seccio" aria-labelledby="h-oradors">
-    <div class="contenidor">
-      <h2 id="h-oradors">{T.h_oradors}</h2>
-      <p class="entradeta">{T.e_oradors}</p>
-      <Oradors llengua={llengua} />
-    </div>
-  </section>
-
-  <section class="seccio" aria-labelledby="h-comenca">
-    <div class="contenidor">
-      <h2 id="h-comenca">{T.h_comenca}</h2>
-      <ul class="camins">
-        {T.camins.map(([h, p, c], i) => (
-          <li>
-            <span class="cami-n">{i + 1}</span>
-            <h3><a href={enllacCami(c)}>{h} →</a></h3>
-            <p>{p}</p>
+      <p class="avantitol avantitol-linia">{T.a_projecte}</p>
+      <div class="projecte">
+        <h2 id="h-projecte">{T.h_projecte}</h2>
+        <div>{T.projecte.map((p) => <p>{p}</p>)}</div>
+      </div>
+      <ul class="targetes">
+        {T.etapes.map(([anys, nom, text], i) => (
+          <li class="targeta etapa">
+            <h3>{anys}</h3>
+            <p class="etapa-nom">{nom} · {etapes[i]} {T.sessions}</p>
+            <p>{text}</p>
           </li>
         ))}
       </ul>
     </div>
   </section>
+
+  <section class="seccio seccio-alt" aria-labelledby="h-cerca">
+    <div class="contenidor">
+      <p class="avantitol avantitol-linia">{T.a_cerca}</p>
+      <h2 id="h-cerca">{T.h_cerca}</h2>
+      <form class="cerca" role="search" action={explorador(llengua).split("?")[0]} method="get">
+        {llengua !== "ca" && <input type="hidden" name="lang" value={llengua} />}
+        <label for="q">{T.camp}</label>
+        <div>
+          <input id="q" name="q" type="search" required autocomplete="off" spellcheck="false" lang="ca" />
+          <button type="submit" class="boto boto-ple">{T.cerca}</button>
+        </div>
+      </form>
+      <p class="temes">{T.proveu} {ginys.termes.termes.map((t) => <a href={explorador(llengua, { q: t.consulta })}>{t[llengua]}</a>)}</p>
+    </div>
+  </section>
+
+  <section class="seccio" aria-labelledby="h-grafics">
+    <div class="contenidor">
+      <p class="avantitol avantitol-linia">{T.a_grafics}</p>
+      <h2 id="h-grafics">{T.h_grafics}</h2>
+      <ul class="targetes grafics">
+        {T.grafics.map(([p, ancora, nom, text, enllac]) => (
+          <li class="targeta">
+            <h3>{nom}</h3>
+            <p>{text}</p>
+            <div class="grafic-mini">
+              {ancora === "h-hemi" && <Hemicicle llengua={llengua} compacte />}
+              {ancora === "h-cron" && <MiniBarres mesos={c.mesos} series={[serieSessions]} etiqueta={nom} suspensio={suspes} />}
+              {ancora === "h-termes" && <MiniBarres mesos={tm.mesos} series={seriesTemes} etiqueta={nom} triar={T.proveu} suspensio={suspes} />}
+              {ancora === "h-oradors" && <MiniOradors llengua={llengua} />}
+            </div>
+            <p><a href={`${ruta(llengua, p)}#${ancora}`}>{enllac}</a></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="seccio recerca-seccio" aria-labelledby="h-recerca">
+    <div class="contenidor">
+      <p class="avantitol avantitol-linia">{T.a_recerca}</p>
+      <h2 id="h-recerca">{T.h_recerca}</h2>
+      <ul class="recerca">
+        {T.recerca.map(([p, nom, text]) => (
+          <li><a href={ruta(llengua, p)}>{nom}</a><span>{text}</span></li>
+        ))}
+      </ul>
+      <p class="veus"><strong>{T.veus}</strong> {T.veus_text} <a href={ruta(llengua, "veus")}>{T.veus_enllac}</a></p>
+    </div>
+  </section>
 </Base>
 
 <style>
-  .portada { padding: 3.5rem 0 3rem; }
-  .avantitol { font: 600 0.8rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--segell); margin: 0 0 0.75rem; }
-  .portada .contenidor { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 2.5rem 4rem; align-items: end; }
-  .portada h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); margin: 0 0 1rem; max-width: 22ch; }
-  .portada-botons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 0; }
-  .xifres { display: grid; grid-template-columns: 1fr; gap: 1rem; margin: 0; border-top: 1px solid var(--tinta); padding-top: 1rem; }
-  @media (max-width: 860px) {
-    .portada .contenidor { grid-template-columns: 1fr; }
-    .xifres { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .portada { background: var(--nit); color: var(--crema); padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(2.5rem, 5vw, 3.5rem); }
+  .arc { position: relative; max-width: 1000px; margin: 0 auto; }
+  .arc-text { position: absolute; inset: auto 0 0; margin: 0 auto; width: 58%; text-align: center; }
+  h1 { font-size: clamp(2.7rem, 7vw, 5.2rem); font-weight: 900; line-height: 0.98; letter-spacing: -0.025em; margin: 0; }
+  h1 em { display: block; color: var(--or-clar); }
+  .arc-text p { font: italic clamp(1.1rem, 2vw, 1.35rem)/1.4 var(--serif); color: var(--crema); margin: 1rem 0 0; text-wrap: balance; }
+  .escons-nota { text-align: center; font-size: 0.82rem; margin: 1.5rem 0 0; }
+  .escons-nota a { color: var(--crema-2); text-decoration-color: color-mix(in srgb, var(--crema-2) 50%, transparent); }
+  .escons-nota a:hover { color: var(--or-clar); }
+  .xifres { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem 3.5rem; margin: 2.5rem 0 0; }
+  .xifres div { display: flex; flex-direction: column; text-align: center; }
+  .xifres dt { font: 500 0.8rem var(--mono); color: var(--or-clar); }
+  .xifres dd { margin: 0.2rem 0 0; font: 700 2rem/1.1 var(--serif); }
+  @media (max-width: 760px) {
+    .arc-text { position: static; width: auto; margin-top: 1.5rem; }
+    .xifres { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; }
   }
-  .xifres div { display: flex; flex-direction: column-reverse; }
-  .xifres dd { margin: 0; font: 600 clamp(1.6rem, 3.5vw, 2.3rem)/1.1 var(--serif); }
-  .xifres dt { font-size: 0.85rem; color: var(--tinta-2); }
-  .camins { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
-  .camins li { border-top: 3px solid var(--tinta); padding-top: 0.75rem; }
-  .cami-n { font: 600 0.8rem var(--mono); color: var(--segell); }
-  .camins h3 { margin: 0.3rem 0; }
-  .camins h3 a { color: var(--tinta); text-decoration: none; }
-  .camins h3 a:hover { color: var(--segell); }
-  .camins p { margin: 0; font-size: 0.95rem; color: var(--tinta-2); }
+
+  .projecte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1rem 3.5rem; margin-bottom: 2.5rem; }
+  .projecte p { font: 1.12rem/1.65 var(--serif); margin: 0 0 1rem; }
+  @media (max-width: 820px) { .projecte { grid-template-columns: 1fr; } }
+  .etapa h3 { font-size: 2.3rem; font-weight: 900; line-height: 1; letter-spacing: -0.02em; margin: 0 0 0.6rem; }
+  .etapa .etapa-nom { font: 500 0.84rem/1.4 var(--mono); color: var(--segell); margin-bottom: 0.7rem; }
+
+  .cerca label { display: block; font: italic 1.15rem/1.4 var(--serif); color: var(--tinta-2); margin: 0 0 0.8rem; }
+  .cerca div { display: flex; gap: 0.6rem; max-width: 720px; }
+  .cerca input[type="search"] { flex: 1; min-width: 0; font: 1.15rem var(--serif); padding: 0.7rem 1rem; color: var(--tinta); background: var(--carta); border: 1px solid var(--tinta-2); border-radius: 3px; }
+  .cerca button { font: 600 1rem var(--sans); cursor: pointer; }
+  .temes { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin: 1.2rem 0 0; font-size: 0.95rem; color: var(--tinta-2); }
+
+  .grafics { grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); margin-top: 1.5rem; }
+  .grafics .targeta { display: flex; flex-direction: column; }
+  .grafic-mini { flex: 1; margin: 0.4rem 0 1.2rem; }
+
+  .recerca-seccio { padding-top: 0; }
+  .recerca { list-style: none; margin: 1rem 0 0; padding: 0; border-top: 1px solid var(--linia); }
+  .recerca li { display: grid; grid-template-columns: 12rem 1fr; gap: 0.2rem 2rem; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--linia); }
+  .recerca a { font: 700 1.35rem var(--serif); color: var(--tinta); }
+  .recerca a:hover { color: var(--segell); }
+  .recerca span { color: var(--tinta-2); }
+  @media (max-width: 620px) { .recerca li { grid-template-columns: 1fr; } }
+  .veus { margin: 2rem 0 0; font: 1.05rem/1.6 var(--serif); color: var(--tinta-2); }
+  .veus strong { color: var(--tinta); }
 </style>

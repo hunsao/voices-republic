@@ -6,6 +6,113 @@ Version 1.0 has not yet been deposited and has no DOI. The changes below were ma
 draft of v1.0 and are part of that first release. From the deposit onwards, every change will
 be released as a new version.
 
+### Working versions at a glance
+
+The corpus was corrected in numbered working versions. All of them are part of the draft of v1.0.
+
+| Version | Date | What changed | Rows affected | Rows after | Words after |
+|---|---|---|---:|---:|---:|
+| First draft | – | Raw OCR text, first segmentation | – | 32,666 | 4,568,105 |
+| v1 to v5.1 | 2026-12-16 | Automatic correction of the OCR text | 9,662 | 32,666 | 4,564,126 |
+| v5.2 | 2026-12-26 | 523 hidden turns separated; annexes taken out | 442 with hidden turns | 33,189 | 4,249,782 |
+| v5.3 | 2026-12-26 | 19 more hidden turns; 3 remains of headings removed | 22 | 33,208 | 4,249,680 |
+| v5.4 | 2026-12-26 | 864 documents separated from the speeches | 786 | 34,193 | 4,249,680 |
+
+Words are counted by splitting on white space. In v5.4 they are 3,919,226 in speeches and 330,454
+in documents.
+
+### 2026-12-27 – Package brought up to v5.4
+
+#### Changed
+
+- `_persones.csv`, `presidencia_sessions.csv`, `review_cases.csv`: counts and `ordre_des_de` updated.
+- `ocr_corrections.csv`: `ordre`, `pagina`, and positions follow the rows of v5.4. The new column
+  `ubicacio` says whether the correction falls in a speech, in a document, or outside the main file
+  (4,480 corrections, in annexes, imprints, and headings).
+
+#### Documentation
+
+- `CODEBOOK.pdf`, `README.md`, and `SOURCES_AND_REVIEW.md`: new section on speeches, documents, and
+  annexes, and updated figures.
+- `SOURCES_AND_REVIEW.md` said that all readings by the secretary date from December 1932 to June
+  1933. Five of the 201 are from February and March 1936.
+
+#### R package and website
+
+- **`parlcat2Rep`** uses v5.4. `parl_speeches()` drops the documents by default, and
+  `parl_sessions()` and `parl_metadata()` count them separately. The text is a new download.
+- **Website:** uses v5.4, with a new design, new pages on the Parliament and the debates, and a
+  section with AI-generated voices, which is not part of the corpus. In the explorer, documents and
+  annexes can be read in their place and searched on request.
+
+### 2026-12-26 – v5.4: documents separated from the speeches
+
+- **What:** decrees, committee reports, amendments, articles, roll calls, and letters read or
+  printed in the middle of a speech are rows of their own, with `resolucio = "document"` and no
+  person or party.
+- **Why:** they were counted as the words of whoever was speaking, mostly the person in the chair.
+- **How many:** 864 documents, from 786 rows. In 137 cases the speech continues after the document
+  and is now two rows of the same person.
+- **Effect:** the words spoken while chairing are 173,957 (744,350 in v5.1; the annexes taken out in
+  v5.2 also count here).
+- **Speaker corrected:** a speech by the minister of Finance, Martí Esteve, was inside the turn of
+  the chair (session 209).
+
+### 2026-12-26 – v5.3: more hidden turns
+
+- **What:** 19 more turns separated, and the remains of 3 headings removed from the text.
+- **Why:** all the headings in the OCR pages were compared with the beginning of the rows, and these
+  had been missed in v5.2.
+
+### 2026-12-26 – v5.2: hidden turns separated and annexes taken out
+
+- **What:** turns that were inside the speech of another person are now rows of their own, with
+  their speaker and page. The laws, budgets, and imprints printed at the end of the *Diari* are no
+  longer in `text`.
+- **Why:** the first segmentation did not recognise some headings ("Diverses VEUS", headings without
+  a space or with OCR errors), and the last speech of many sessions included the annexes.
+- **How many:** 523 turns, from 442 speeches. The annexes are in the new file `ANNEXOS/annexos.csv`
+  (141 texts, with session, title, and page).
+- **`ordre` changes** in the sessions with separated turns.
+
+**Limits of v5.2 to v5.4.** The separation was made with automatic rules and a partial review, and
+was not checked against the PDF files.
+
+### 2026-12-16 – Automatic correction of the OCR text
+
+#### Changed
+
+- **`intervencions_1932_1938.csv`: the column `text` has been corrected, and `n_car` recomputed.**
+  There are 48,341 corrections in 9,662 speeches. They cover systematic misreadings
+  (*passetes* → *pessetes*, *Junes* → *Juntes*), missing accents (*esser* → *ésser*), words
+  joined or split by mistake, and ordinals. The rows, their order, and all the other columns are
+  identical to the earlier draft: no speech is reassigned.
+- The correction was made in steps. A later step may change the same word again, so the steps add up
+  to more than 48,341:
+
+  | Step | What was corrected | Changes |
+  |---|---|---:|
+  | v1 | Systematic errors, hyphens, ordinals, and joined words | 16,822 |
+  | v2 | Rare words, checked against the PDF text layer | 2,043 |
+  | v3 | Whole text compared with the PDF text layer; lost accents | 18,712 |
+  | v4 | Repeated errors that the previous step had held back | 4,102 |
+  | v5 | 429 forms that are always wrong, in the whole corpus | 6,790 |
+  | v5.1 | Lost *ç* (*forcós* → *forçós*) and two wrong corrections | 52 |
+
+- The corpus now has 4,564,126 words (before: 4,568,105), mainly because words split at the end
+  of a line have been joined.
+
+#### Added
+
+- **`FONTS_I_REVISIO/ocr_corrections.csv`**: one row per correction, with the OCR reading, the
+  corrected reading, and the position of both. The raw OCR text can be recovered from it.
+
+#### Documentation
+
+- `README.md`: new section on text quality.
+- `SOURCES_AND_REVIEW.md`: new limitation on the OCR text.
+- `CODEBOOK.pdf` regenerated: new section on the correction of the text, and updated word counts.
+
 ### 2026-12-01 – Governments named after their head; head-of-government columns
 
 The main dataset (`INTERVENCIONS/`) is unchanged, and so is the party composition of every

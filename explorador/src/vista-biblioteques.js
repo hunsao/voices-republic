@@ -4,7 +4,8 @@ import { esc, textPla } from "./ressalta.js";
 import { dataLlarga, num, t } from "./i18n.js";
 
 const $ = (s) => document.querySelector(s);
-const COLS = `i.id, i.data, i.ordre, i.pagina, i.sessio_id, s.sessio, s.url_pdf, p.nom_sencer, i.orador,
+const COLS = `i.id, i.data, i.ordre, i.pagina, i.sessio_id, s.sessio,
+  coalesce(i.url_pdf_propi, s.url_pdf) AS url_pdf, p.nom_sencer, i.orador,
   i.carrec, i.party_data, i.resolucio, i.dubtosa, i.paraules, i.text`;
 
 export function creaBiblioteques({ consulta, versio, capcalera, avisa, descarrega, onCanvi }) {
@@ -125,7 +126,7 @@ export function creaBiblioteques({ consulta, versio, capcalera, avisa, descarreg
   }
   const nomFitxer = (b, ext) => `biblioteca_${b.nom.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40)}.${ext}`;
   const pdf = (r) => (r.url_pdf ? `${r.url_pdf}#page=${r.pagina}` : "");
-  const qui = (r) => r.nom_sencer ?? r.orador ?? "";
+  const qui = (r) => r.nom_sencer ?? (r.resolucio === "document" ? t("document") : r.orador) ?? "";
 
   async function exportaCSV() {
     const { b, files: fs } = await itemsAmbDades();
@@ -159,7 +160,8 @@ export function creaBiblioteques({ consulta, versio, capcalera, avisa, descarreg
     const { b, files: fs } = await itemsAmbDades();
     const out = [];
     for (const { it, r } of fs) {
-      out.push("TY  - HEAR", `AU  - ${qui(r)}`, `TI  - ${qui(r)}${r.party_data ? ` (${r.party_data})` : ""}, ${r.data}`,
+      const impres = r.resolucio === "annex" || r.resolucio === "document";
+      out.push(impres ? "TY  - GEN" : "TY  - HEAR", `AU  - ${impres ? "Parlament de Catalunya" : qui(r)}`, `TI  - ${qui(r)}${r.party_data ? ` (${r.party_data})` : ""}, ${r.data}`,
         `T2  - Diari de Sessions del Parlament de Catalunya, sessió ${r.sessio_id}`, `PY  - ${r.data.slice(0, 4)}`,
         `DA  - ${r.data.replace(/-/g, "/")}`, `SP  - ${r.pagina}`, `PB  - Parlament de Catalunya`);
       if (pdf(r)) out.push(`UR  - ${pdf(r)}`);

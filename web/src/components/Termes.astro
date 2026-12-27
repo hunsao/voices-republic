@@ -1,7 +1,7 @@
 ---
 // «Quan es va parlar de…?»: corba mensual dels termes suggerits (build/termes.json).
 import { ginys } from "../lib/dades.js";
-import { svgBarres } from "../lib/barres.js";
+import { svgBarres, MINIM } from "../lib/barres.js";
 import { explorador } from "../lib/i18n.js";
 interface Props { llengua: "ca" | "en" }
 const { llengua } = Astro.props;
@@ -27,7 +27,6 @@ const T = {
   },
 }[llengua];
 const nf = new Intl.NumberFormat(llengua === "ca" ? "ca-ES" : "en-GB");
-const MINIM = 100; // intervencions per mes per mostrar-ne la proporció
 const fiable = (i) => g.intervencions[i] >= MINIM;
 const series = g.termes.map((t) => ({
   id: t.id,
@@ -55,7 +54,7 @@ const series = g.termes.map((t) => ({
   {series.map((s, i) => (
     <div class="termes-panell" role="tabpanel" id={`panell-${s.id}`} aria-labelledby={`terme-${s.id}`} hidden={i !== 0}>
       <p class="termes-eix">{T.eix} · {T.total(s.total)}</p>
-      <Fragment set:html={s.svg} />
+      <div class="grafic-desplaca" set:html={s.svg} />
       <p class="termes-peu"><span>{T.consulta}: <code>{s.consulta}</code></span> <a href={s.url}>{T.obrir} →</a></p>
     </div>
   ))}
@@ -90,7 +89,7 @@ const series = g.termes.map((t) => ({
   .termes-botons { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
   .termes-botons button {
     font: 0.92rem var(--sans); border: 1px solid var(--linia); background: transparent; color: var(--tinta);
-    border-radius: 999px; padding: 0.3rem 0.85rem; cursor: pointer;
+    border-radius: 3px; padding: 0.45rem 0.9rem; cursor: pointer;
   }
   .termes-botons button[aria-selected="true"] { background: var(--segell); border-color: var(--segell); color: var(--paper); }
   .termes-eix { margin: 0; font-size: 0.82rem; color: var(--tinta-2); }

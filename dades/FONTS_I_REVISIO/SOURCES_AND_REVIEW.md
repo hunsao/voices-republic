@@ -100,7 +100,7 @@ listed without a party, are coded **IND**.
 | `SECRETARI` | 200 | No person (`resolucio = secretari_lectura`), flagged in `assignacio_dubtosa`. |
 | `SECRETARI AL PARLAMENT` | 1 | OCR variant of the above; same decision. |
 
-All of them date from December 1932 to June 1933 and none is a speech of its own: they are
+Of the 201, 196 date from December 1932 to June 1933 and five from February and March 1936. None is a speech of its own: they are
 readings of amendments, minority reports, decrees, and voting results. The Bureau had **four
 secretaries at the same time** (*Resum*, p. 11: Martí Rouret i Callol and Antoni Dot i Arxer, ERC;
 Carles Gerhard i Ottenwaelder, USC; Josep Maria Casabó i Torres, LR), and in this period the
@@ -110,9 +110,9 @@ discourse analysis**: the text belongs to the signatories, not to the secretary.
 
 ### 3.2 Anonymous headings
 
-The 409 anonymous headings ("Un Sr. DIPUTAT:", "Diversos Srs. DIPUTATS de la Minoria…:") have no
+The 520 anonymous headings ("Un Sr. DIPUTAT:", "Diversos Srs. DIPUTATS de la Minoria…:") have no
 person. When the heading names a parliamentary group, `party_data` carries that group's party:
-LR 143, ERC 103, USC 10; the other 153 have no party. Of the ERC rows, **102 refer to "la
+LR 180, ERC 127, USC 11, PNRE 1; the other 201 have no party. Of the ERC rows, **126 refer to "la
 Majoria"**, a coalition led by ERC, and are flagged in `assignacio_dubtosa`; the remaining one
 says "de l'Esquerra".
 
@@ -139,7 +139,7 @@ Carles Martí i Feced was also in the founding group of the PNRE but was not an 
 | `ROMEVA SENYORS DIPUTATS` | 1 | OCR merged the salutation into the heading. | **Pau Romeva i Ferrer** (1934-03-20 p. 16). |
 | `CONSELLER DE TREBALL SENYORS DIPUTATS` | 1 | Missing colon in the *Diari*. | **Francesc Xavier Casals i Vidal**, minister of Labour on that date (1933-05-03 p. 6). |
 | `FABREGUES` | 2 | No MP with that name; the closest is Fàbrega i Pou. | **Not assigned**: the PDF gives no further clue (1933-02-28 p. 4). |
-| `SOL I CASABO`, `RUIZ I PONSETI I TRIES DE BES`, `FARRERES I DURAN I DIVERSOS…` | 3 | Several speakers at once. | **No person** (`multiples_oradors`). |
+| `SOL I CASABO`, `RUIZ I PONSETI I TRIES DE BES`, `FARRERES I DURAN I DIVERSOS…` | 3 | Several speakers at once. | **No person** (`multiples_oradors`). The same rule was applied to the 29 headings of this kind found when the segmentation was revised. |
 | `PRESIDENT DE LA COMISSIO` | 1 | Chair of the Budget Committee, not identified. | **Not assigned** (`no_resolt`; 1932-12-29 p. 29). |
 | `OFICIAL MAJOR` | 1 | Civil servant, not an MP (Carles Soldevila i Zubiburu according to the Fullet). | **Not assigned** (`no_diputat`; 1932-12-06 p. 2). |
 
@@ -150,13 +150,13 @@ COMES → Comas, RAURET → Rouret, etc.).
 
 | Office | Dates | Applied | Other source | n | Decision |
 |---|---|---|---|---:|---|
-| Conseller Delegat / Primer | 1933-01-24 to 1933-10-03 | Carles Pi i Sunyer | *Resum*: Conseller Primer from 1933-02-07; the *Diari* keeps "Conseller Delegat" until 1933-05-26. | 411 | The person is certain; only the title differs. `carrec` keeps the title as written in the *Diari*. |
+| Conseller Delegat / Primer | 1933-01-24 to 1933-10-03 | Carles Pi i Sunyer | *Resum*: Conseller Primer from 1933-02-07; the *Diari* keeps "Conseller Delegat" until 1933-05-26. | 412 | The person is certain; only the title differs. `carrec` keeps the title as written in the *Diari*. |
 | Governació | 1933-01-24 to 1933-02-06 | Joan Selves i Carner | *Resum*: the nominal holder was Josep Irla i Bosch, who did not take office. | 7 | **Selves**, acting holder: he is the one who speaks in Parliament. |
 | Agricultura i Economia | 1933-01-24 to 1933-02-06 | Joan Selves i Carner | Wikipedia and the AI-assisted cross-check: Pere Mias i Codina. | 0 | **Selves**: the *Resum* (p. 9) is explicit, and the cross-check contradicts itself. |
 | Governació | 1933-08-29 to 1933-10-03 | Francesc Xavier Casals i Vidal | Wikipedia: Selves until 1933-10-04. | 0 | **Casals**, acting (decree of 1933-08-29, *Resum*). |
 | Governació | 1934-06-29 to 1934-10-13 | Josep Dencàs i Puigdollers | *Resum*: Selves until 1934-09-18. | 2 | **Dencàs** from the death of Selves (1934-06-28), as confirmed by the *Diari* of 1934-10-01. |
 | Sanitat | 1936-03-01 to 1936-05-25 | Pere Mestres i Albet | Single source (Wikipedia). | 0 | **Mestres** ("Obres Públiques i Sanitat"). |
-| Treball i Obres Públiques | from 1937-06-29 | Rafael Vidiella i Franch, PSUC | Wikipedia: UGT. | 3 | **PSUC**: the UGT is the trade union. |
+| Treball i Obres Públiques | from 1937-06-29 | Rafael Vidiella i Franch, PSUC | Wikipedia: UGT. | 5 | **PSUC**: the UGT is the trade union. |
 | Conseller Primer | 1936-09-26 to 1937-05-04, except 1937-04-03 to 1937-04-15 | Josep Tarradellas i Joan | Wikipedia: Conseller Primer until 1939. | 0 | **Until 1937-05-04**: the office was abolished on 1937-05-05. In the *DOGC* of 10 and 12 April 1937 he signs only as minister of Finance and of Culture, so the government of 3–15 April 1937 is treated as headed by Companys (disputed in the literature). In the *DOGC* of 1-1-1939 and in the *Diari* of 1938 he is only minister of Finance. |
 
 `DADES/carrecs.csv` contains only the offices that speak in the *Diari*. For the full
@@ -188,6 +188,11 @@ an error of the table**, and they are recorded as `descartat`:
 - Speeches by "la Majoria" are assigned to ERC, although the majority was a coalition.
 - `DADES/partits_per_any.csv` discounts only the deaths of Macià (1933-12-25) and Selves
   (1934-06-28). Other departures, resignations, and substitutions have not been checked.
+- **Speeches, documents, and annexes** were separated with automatic rules and a partial review, not
+  checked against the PDF files. Some turns or documents may remain inside another speech. In three
+  places a heading may have been lost in the OCR (sessions 18, 21, and 28).
+- The **OCR text** has been corrected automatically (`ocr_corrections.csv`), but errors remain.
+  Figures and tables have not been checked. The method is described in the codebook.
 
 ---
 

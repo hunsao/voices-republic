@@ -1,0 +1,75 @@
+---
+import Base from "../../layouts/Base.astro";
+import Portadella from "../../components/Portadella.astro";
+import Hemicicle from "../../components/Hemicicle.astro";
+import Partits from "../../components/Partits.astro";
+import Cronologia from "../../components/Cronologia.astro";
+import Governs from "../../components/Governs.astro";
+import { manifest } from "../../lib/dades.js";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "ca" } }, { params: { lang: "en" } }];
+}
+const llengua = Astro.params.lang as "ca" | "en";
+const n = manifest.xifres.sessions;
+const T = {
+  ca: {
+    titol: "El Parlament",
+    descripcio: "La composició del Parlament de Catalunya sessió a sessió i la cronologia de governs i presidents, 1932–1938.",
+    avantitol: "La cambra",
+    sub: "Qui hi seia, qui governava i quan es va poder reunir.",
+    a_hemi: "Els escons",
+    h_hemi: "El Parlament, dia a dia",
+    e_hemi: `Moveu el lliscador per les ${n} sessions: el color de cada escó és el partit del diputat en aquella data, i el farciment indica si el partit era al govern.`,
+    a_part: "Els partits",
+    h_part: "Quins partits hi havia",
+    e_part: "Què era cada partit, quants escons tenia i quins anys va ser al govern.",
+    a_cron: "La cronologia",
+    h_cron: "Sis anys, dues interrupcions",
+    e_cron: "El Parlament va funcionar amb normalitat el 1933 i el 1934. Després dels Fets d'Octubre va quedar suspès fins al febrer de 1936, i durant la guerra només es va reunir de manera esporàdica.",
+  },
+  en: {
+    titol: "The Parliament",
+    descripcio: "The composition of the Parliament of Catalonia session by session, and a timeline of governments and Speakers, 1932–1938.",
+    avantitol: "The chamber",
+    sub: "Who sat in it, who governed, and when it was able to meet.",
+    a_hemi: "The seats",
+    h_hemi: "The Parliament, day by day",
+    e_hemi: `Move the slider through the ${n} sessions: each seat's colour is the member's party on that date, and a filled seat means the party was in government.`,
+    a_part: "The parties",
+    h_part: "Which parties were there",
+    e_part: "What each party was, how many seats it held and when it was in government.",
+    a_cron: "The timeline",
+    h_cron: "Six years, two interruptions",
+    e_cron: "The Parliament worked normally in 1933 and 1934. After the events of October 1934 it was suspended until February 1936, and during the war it met only sporadically.",
+  },
+}[llengua];
+---
+<Base llengua={llengua} pagina="parlament" titol={T.titol} descripcio={T.descripcio}>
+  <Portadella avantitol={T.avantitol} titol={T.titol} sub={T.sub} />
+  <section class="seccio" aria-labelledby="h-hemi">
+    <div class="contenidor">
+      <p class="avantitol avantitol-linia">{T.a_hemi}</p>
+      <h2 id="h-hemi">{T.h_hemi}</h2>
+      <p class="entradeta">{T.e_hemi}</p>
+      <Hemicicle llengua={llengua} />
+    </div>
+  </section>
+  <section class="seccio seccio-alt" id="partits" aria-labelledby="h-part">
+    <div class="contenidor">
+      <p class="avantitol avantitol-linia">{T.a_part}</p>
+      <h2 id="h-part">{T.h_part}</h2>
+      <p class="entradeta">{T.e_part}</p>
+      <Partits llengua={llengua} />
+    </div>
+  </section>
+  <section class="seccio" aria-labelledby="h-cron">
+    <div class="contenidor">
+      <p class="avantitol avantitol-linia">{T.a_cron}</p>
+      <h2 id="h-cron">{T.h_cron}</h2>
+      <p class="entradeta">{T.e_cron}</p>
+      <Cronologia llengua={llengua} />
+      <Governs llengua={llengua} />
+    </div>
+  </section>
+</Base>

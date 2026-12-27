@@ -97,6 +97,7 @@ export const FILTRES_PER_DEFECTE = {
   parla: "1",
   pres: "1",
   dub: "1",
+  annex: "0",
   ordre: "rellevancia",
 };
 
@@ -117,16 +118,20 @@ export function clausules(estat, fts, ambText = true) {
   if (estat.partit) where.push("i.party_data = ?"), bind.push(estat.partit);
   if (estat.govern === "govern") where.push("i.es_govern = 1");
   if (estat.govern === "oposicio") where.push("i.es_govern = 0");
-  if (estat.rol === "diputat") where.push("i.es_carrec = 0");
+  if (estat.rol === "diputat") where.push("i.es_carrec = 0 AND i.resolucio NOT IN ('annex', 'document')");
   if (estat.rol === "carrec") where.push("i.es_carrec = 1 AND i.resolucio <> 'presidencia_sessio'");
   if (estat.circ) where.push("p.circumscripcio = ?"), bind.push(estat.circ);
-  if (estat.parla === "1") where.push("i.es_parla = 1");
+  // Els documents llegits o impresos i els annexos no els diu ningú: només surten si es demanen expressament.
+  const annexos = estat.annex === "1";
+  if (!annexos) where.push("i.resolucio NOT IN ('annex', 'document')");
+  if (estat.parla === "1") where.push(annexos ? "(i.es_parla = 1 OR i.resolucio IN ('annex', 'document'))" : "i.es_parla = 1");
   if (estat.pres === "0") where.push("i.resolucio <> 'presidencia_sessio'");
   if (estat.dub === "0") where.push("i.dubtosa = 0");
   return { from, where: where.length ? `WHERE ${where.join(" AND ")}` : "", bind };
 }
 
-export const COLUMNES = `i.id, i.data, i.ordre, i.pagina, i.sessio_id, s.sessio, s.url_pdf, i.persona_id,
+export const COLUMNES = `i.id, i.data, i.ordre, i.pagina, i.sessio_id, s.sessio,
+  coalesce(i.url_pdf_propi, s.url_pdf) AS url_pdf, i.persona_id,
   p.nom_sencer, i.orador, i.carrec, i.party_data, i.resolucio, i.dubtosa, i.es_govern, i.paraules`;
 
 export function ordenacio(estat, fts) {

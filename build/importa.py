@@ -4,7 +4,7 @@ Només cal tornar-lo a executar quan canviï la versió publicada del corpus:
 
     python build/importa.py --release <carpeta VOICES_REPUBLIC_...> --excel <Diaris_sessions_...xlsx>
 
-- Copia README, CODEBOOK, LICENSE, CITATION, CHANGELOG, INTERVENCIONS/, DADES/ i
+- Copia README, CODEBOOK, LICENSE, CITATION, CHANGELOG, INTERVENCIONS/, ANNEXOS/, DADES/ i
   FONTS_I_REVISIO/ (no copia codebook_src/).
 - Escriu dades/sessions_pdf.csv (numero, data, url_pdf) a partir de l'Excel del
   Parlament. Requereix openpyxl; build_db.py, en canvi, només fa servir la
@@ -21,7 +21,7 @@ from pathlib import Path
 ARREL = Path(__file__).resolve().parent.parent
 DADES = ARREL / "dades"
 FITXERS = ["README.md", "CHANGELOG.md", "CODEBOOK.pdf", "LICENSE", "CITATION.cff"]
-CARPETES = ["INTERVENCIONS", "DADES", "FONTS_I_REVISIO"]
+CARPETES = ["INTERVENCIONS", "ANNEXOS", "DADES", "FONTS_I_REVISIO"]
 
 
 def copia_release(release: Path) -> None:

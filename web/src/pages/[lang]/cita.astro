@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import Portadella from "../../components/Portadella.astro";
 import { manifest } from "../../lib/dades.js";
 import { t } from "../../lib/i18n.js";
 import { CORA, PAQUET_R } from "../../lib/publicacio.js";
@@ -41,13 +42,15 @@ const formats = [
 ];
 ---
 <Base llengua={llengua} pagina="cita" titol={ca ? "Cita" : "Cite"}
-  descripcio={ca ? "Com citar el corpus Voices of the Republic." : "How to cite the Voices of the Republic corpus."}>
-  <article class="contenidor estret pagina">
-    <h1>{ca ? "Com citar-lo" : "How to cite"}</h1>
+  descripcio={ca ? "Com citar el corpus Veus de la República (Voices of the Republic)." : "How to cite the Voices of the Republic corpus."}>
+  <Portadella
+    avantitol={ca ? "Per a la recerca" : "For research"}
+    titol={ca ? "Com citar-lo" : "How to cite"}
+    sub={ca
+      ? "Si feu servir el corpus, l'explorador o les taules de referència, citeu el dataset."
+      : "If you use the corpus, the explorer or the reference tables, please cite the dataset."} />
+  <div class="contenidor"><article class="estret pagina">
     <p class="avis-esborrany">{t(llengua, "esborrany")}</p>
-    <p class="entradeta">{ca
-      ? "Si feu servir el corpus, l'explorador o les taules de referència, citeu el dataset:"
-      : "If you use the corpus, the explorer or the reference tables, please cite the dataset:"}</p>
     {formats.map(([id, nom, contingut]) => (
       <section class="format">
         <div class="format-cap">
@@ -58,13 +61,13 @@ const formats = [
       </section>
     ))}
     {ca
-      ? <p>El dipòsit inclou també <code>CITATION.cff</code>. Si feu servir el paquet d'R <code>{PAQUET_R.nom}</code>, <code>citation("{PAQUET_R.nom}")</code> en dona la referència.</p>
-      : <p>The deposit also includes <code>CITATION.cff</code>. If you use the R package <code>{PAQUET_R.nom}</code>, <code>citation("{PAQUET_R.nom}")</code> gives the reference.</p>}
+      ? <p>Si feu servir el paquet d'R <code>{PAQUET_R.nom}</code>, <code>citation("{PAQUET_R.nom}")</code> en dona la referència.</p>
+      : <p>If you use the R package <code>{PAQUET_R.nom}</code>, <code>citation("{PAQUET_R.nom}")</code> gives the reference.</p>}
     <h2>{ca ? "Les intervencions" : "Individual speeches"}</h2>
     <p>{ca
       ? "Per citar una intervenció concreta, el lector de l'explorador dona la referència al Diari de Sessions (sessió, data i pàgina) i l'enllaç a la pàgina del PDF original del Parlament."
       : "To cite a particular speech, the explorer's reader gives the reference to the Diari de Sessions (session, date and page) and the link to the page of the Parliament's original PDF."}</p>
-  </article>
+  </article></div>
 </Base>
 
 <script>
@@ -85,6 +88,6 @@ const formats = [
 <style>
   .format { margin: 1.25rem 0; }
   .format-cap { display: flex; align-items: baseline; justify-content: space-between; }
-  .format h2 { font-size: 1.05rem; margin: 0 0 0.3rem; }
+  .pagina .format h2 { font-size: 1.15rem; margin: 0 0 0.3rem; padding: 0; border: 0; }
   .format pre { white-space: pre-wrap; }
 </style>

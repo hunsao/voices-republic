@@ -35,14 +35,22 @@ VERSIO_DATASET = "1.0"
 
 # Xifres publicades a README/CODEBOOK: si les dades canvien, el build ho ha de dir.
 ESPERAT = {
-    "intervencions": 32666,
+    "intervencions": 33329,
+    "documents": 864,
     "sessions": 259,
     "persones": 89,
-    "dubtoses": 304,
-    "identificades_pct": 98.1,
+    "dubtoses": 328,
+    "identificades_pct": 97.7,
     "diputats": 83,
+    "annexos": 141,
 }
-NO_ES_PARLA = {"secretari_lectura", "anonim"}
+NO_ES_PARLA = {"secretari_lectura", "anonim", "document"}
+# Els annexos impresos (lleis, pressupostos) són files a part, al final de la sessió: es poden llegir
+# i cercar, però no compten com a intervencions ni com a paraules de ningú.
+ANNEX = "annex"
+# Els documents llegits o impresos enmig de la sessió (decrets, dictàmens, esmenes, votacions) són files pròpies
+# de les intervencions, al seu lloc; com els annexos, no compten com a intervencions ni com a paraules de ningú.
+DOCUMENT = "document"
 TOKENITZADOR = "unicode61 remove_diacritics 2"
 # La ela geminada surt de tres maneres a l'OCR: «col·lectiu», «col-lectiu» i «collectiu».
 # L'índex FTS les indexa totes com «collectiu»; l'explorador ha d'aplicar la mateixa
@@ -127,12 +135,13 @@ def construeix(sortida: Path) -> int:
     governs = llegeix(DADES / "DADES" / "governs.csv")
     canvis = llegeix(DADES / "DADES" / "canvis_partit.csv")
     carrecs = llegeix(DADES / "DADES" / "carrecs.csv")
+    annexos = llegeix(DADES / "ANNEXOS" / "annexos.csv")
     pdfs = {int(r["numero"]): r for r in llegeix(DADES / "sessions_pdf.csv")}
 
     # ---- sessions
     sessions: dict[str, dict] = {}
     for r in interv:
-        s = sessions.setdefault(r["sessio"], {"data": r["data"], "n": 0, "paraules": 0})
+        s = sessions.setdefault(r["sessio"], {"data": r["data"], "files": 0, "n": 0, "paraules": 0})
         c.cert("data única per sessió", s["data"] == r["data"], r["sessio"])
     for nom, s in sessions.items():
         m = re.search(r"_Sessio_(\d+)$", nom)
@@ -170,10 +179,13 @@ def construeix(sortida: Path) -> int:
     sense_govern = Counter()
     for i, r in enumerate(interv, start=1):
         text = r["text"]
-        paraules = len(text.split())
+        es_document = r["resolucio"] == DOCUMENT
+        paraules = len((re.sub(r"<[^>]+>", " ", text) if es_document else text).split())
         s = sessions[r["sessio"]]
-        s["n"] += 1
-        s["paraules"] += paraules
+        s["files"] += 1
+        if not es_document:
+            s["n"] += 1
+            s["paraules"] += paraules
         party = buit(r["party_data"])
         g = govern_a(r["data"])
         if g is None:
@@ -186,13 +198,35 @@ def construeix(sortida: Path) -> int:
             persona_num.get(r["id_persona"]), buit(r["orador"]), buit(r["orador_cru"]), buit(r["carrec"]),
             party, r["resolucio"], boolea(r["assignacio_dubtosa"]), boolea(r["es_carrec"]),
             boolea(r["es_anonim"]), boolea(r["te_taula"]), 0 if r["resolucio"] in NO_ES_PARLA else 1,
-            es_govern, g["id"] if g else None, buit(r["acotacio"]), paraules, text,
+            es_govern, g["id"] if g else None, buit(r["acotacio"]), paraules, text, None,
+        ))
+
+    # ---- annexos (ids després de totes les intervencions; ordre després de l'última de la sessió)
+    files_annexos = []
+    darrer_ordre = {nom: s["files"] - 1 for nom, s in sessions.items()}
+    for i, r in enumerate(annexos, start=len(interv) + 1):
+        c.cert("annex d'una sessió coneguda", r["sessio"] in sessions, r["sessio"])
+        c.cert("annex amb títol i text", bool(r["titol"].strip() and r["text"].strip()), r["sessio"])
+        s = sessions[r["sessio"]]
+        darrer_ordre[r["sessio"]] += 1
+        g = govern_a(s["data"])
+        # Alguns annexos es van imprimir amb el Diari d'una altra sessió.
+        altre_pdf = sessions[r["sessio_pdf"]]["url_pdf"] if r["sessio_pdf"] != r["sessio"] else None
+        nom = f"Annex núm. {r['numero']}" if r["numero"] else "Annex"
+        files_annexos.append((
+            i, s["id"], darrer_ordre[r["sessio"]], int(r["pagina"]), s["data"], s["data"][:7], int(s["data"][:4]),
+            None, f"{nom}: {r['titol']}", None, None, None, ANNEX, 0, 0, 0, int("<table" in r["text"]), 0,
+            None, g["id"] if g else None, None, len(re.sub(r"<[^>]+>", " ", r["text"]).split()), r["text"], altre_pdf,
         ))
 
     # ---- comprovacions de dades
-    n = len(interv)
+    parlades = [r for r in interv if r["resolucio"] != DOCUMENT]
+    n = len(parlades)
     identificades = sum(1 for r in interv if r["nom_sencer"])
     c.igual("intervencions", n, ESPERAT["intervencions"])
+    c.igual("documents", len(interv) - n, ESPERAT["documents"])
+    c.cert("documents sense persona ni partit", not any(r["id_persona"] or r["party_data"] for r in interv if r["resolucio"] == DOCUMENT))
+    c.igual("annexos", len(annexos), ESPERAT["annexos"])
     c.igual("sessions", len(sessions), ESPERAT["sessions"])
     c.igual("persones", len(ids_persona), ESPERAT["persones"])
     c.igual("persones a _persones.csv", len(persones_csv), ESPERAT["persones"])
@@ -253,7 +287,8 @@ def construeix(sortida: Path) -> int:
             persona_id INTEGER REFERENCES persones(id), orador TEXT, orador_cru TEXT, carrec TEXT,
             party_data TEXT, resolucio TEXT, dubtosa INTEGER, es_carrec INTEGER, es_anonim INTEGER,
             te_taula INTEGER, es_parla INTEGER, es_govern INTEGER,
-            govern_id INTEGER REFERENCES governs(id), acotacio TEXT, paraules INTEGER, text TEXT);
+            govern_id INTEGER REFERENCES governs(id), acotacio TEXT, paraules INTEGER, text TEXT,
+            url_pdf_propi TEXT);
         CREATE VIEW intervencions_cerca AS SELECT id, {sql_normalitza("text")} AS text FROM intervencions;
         CREATE VIRTUAL TABLE fts USING fts5(
             text, content='intervencions_cerca', content_rowid='id', tokenize='{TOKENITZADOR}');
@@ -267,7 +302,7 @@ def construeix(sortida: Path) -> int:
         (s["id"], nom, s["data"], int(s["data"][:4]), s["data"][:7], s.get("url_pdf"),
          (govern_a(s["data"]) or {}).get("id"), s["n"], s["paraules"])
         for nom, s in sorted(sessions.items(), key=lambda kv: kv[1]["id"])])
-    db.executemany("INSERT INTO intervencions VALUES (" + ",".join("?" * 23) + ")", files)
+    db.executemany("INSERT INTO intervencions VALUES (" + ",".join("?" * 24) + ")", files + files_annexos)
 
     pers_files = []
     for pid, num in persona_num.items():
@@ -299,17 +334,17 @@ def construeix(sortida: Path) -> int:
         ("normalitzacio", json.dumps(GEMINADA, ensure_ascii=False))])
     db.commit()
 
-    c.igual("files a l'índex FTS", db.execute("SELECT count(*) FROM fts").fetchone()[0], n)
+    c.igual("files a l'índex FTS", db.execute("SELECT count(*) FROM fts").fetchone()[0], len(files) + len(annexos))
     c.igual("paraules (sessions = intervencions)",
             db.execute("SELECT sum(paraules) FROM sessions").fetchone()[0],
-            db.execute("SELECT sum(paraules) FROM intervencions").fetchone()[0])
+            db.execute("SELECT sum(paraules) FROM intervencions WHERE resolucio NOT IN (?, ?)", (ANNEX, DOCUMENT)).fetchone()[0])
     c.cert("integritat referencial",
            not db.execute("PRAGMA foreign_key_check").fetchall())
 
     # ---- proves de cerca
     def compta(q: str, on: str = "") -> int:
         return db.execute(f"SELECT count(*) FROM fts JOIN intervencions i ON i.id = fts.rowid "
-                          f"WHERE fts MATCH ? {on}", (q,)).fetchone()[0]
+                          f"WHERE fts MATCH ? AND i.resolucio NOT IN ('annex', 'document') {on}", (q,)).fetchone()[0]
 
     proves = ["públic", "public", "Tarradellas", "Tarradelles", "Tarradell*", "estatut*",
               '"ordre public"', "rabassa*", "Catalunya", "col·lectivització",
@@ -380,10 +415,12 @@ def construeix(sortida: Path) -> int:
         shutil.copyfileobj(fi, fo)
     xifres = {
         "intervencions": n,
+        "documents": len(interv) - n,
+        "annexos": len(annexos),
         "sessions": len(sessions),
         "persones": len(ids_persona),
         "diputats": len(diputats),
-        "paraules": sum(f[21] for f in files),
+        "paraules": sum(f[21] for f in files if f[12] != DOCUMENT),
         "identificades_pct": round(100 * identificades / n, 1),
         "dubtoses": sum(f[13] for f in files),
         "primera_sessio": min(s["data"] for s in sessions.values()),

@@ -1,0 +1,261 @@
+---
+// Just for fun: synthetic voices reading real speeches. Clips and texts come from
+// build/importa_veus.py; photos and their credits are in src/data/veus_fotos.json.
+import Base from "../../layouts/Base.astro";
+import Portadella from "../../components/Portadella.astro";
+import persones from "../../data/veus.json";
+import fotos from "../../data/veus_fotos.json";
+import { arrel, explorador } from "../../lib/i18n.js";
+import { colorPartit } from "../../lib/partits.js";
+import { partits } from "../../lib/dades.js";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "ca" } }, { params: { lang: "en" } }];
+}
+const llengua = Astro.params.lang as "ca" | "en";
+const T = {
+  ca: {
+    titol: "I si els poguéssim sentir?",
+    avantitol: "Divertimento",
+    nav: "Veus sintètiques",
+    descripcio: "Divertimento: set diputats del Parlament republicà llegits per veus sintètiques.",
+    entradeta: "El Diari de Sessions ens ha deixat les paraules del Parlament republicà, però no el so. Per jugar-hi una mica, hem fet que una intel·ligència artificial en llegeixi fragments imitant la veu de set diputats.",
+    avis_h: "Aquestes veus no són reals.",
+    avis: "Són imitacions fetes per ordinador, no enregistraments històrics. Les paraules sí que surten del Diari de Sessions, però no sonaven així: el to, les pauses i l'accent són de la màquina. És un divertimento i no forma part del corpus.",
+    escolta: "Escolta",
+    pausa: "Pausa",
+    progres: "Posició de l'àudio",
+    text: "Llegeix el text",
+    context: "Veure'l a l'explorador",
+    sintetica: "veu sintètica",
+    error: "No s'ha pogut carregar l'àudio.",
+    sense_foto: "Sense fotografia",
+    com_h: "Com s'ha fet",
+    com: "La veu de cada diputat s'ha imitat amb un model d'intel·ligència artificial a partir d'uns segons d'una gravació seva, i després ha llegit el fragment. En els textos s'han tret les acotacions i s'han corregit algunes errades de transcripció.",
+    fonts_h: "D'on surt cada veu",
+    credits_h: "Crèdits de les fotografies",
+    credits: "Les fotografies no estan cobertes per la llicència del lloc: cadascuna té les seves condicions, i de cinc la font no n'indica cap llicència.",
+  },
+  en: {
+    titol: "What if we could hear them?",
+    avantitol: "Just for fun",
+    nav: "Synthetic voices",
+    descripcio: "Just for fun: seven members of the republican Parliament read by synthetic voices.",
+    entradeta: "The Diari de Sessions left us the words of the republican Parliament, but not the sound. Just for fun, we had an artificial intelligence read passages from it, in Catalan, imitating the voices of seven members.",
+    avis_h: "These voices are not real.",
+    avis: "They are computer-made imitations, not historical recordings. The words do come from the Diari de Sessions, but this is not how they sounded: the tone, the pauses and the accent are the machine's. This is a diversion and is not part of the corpus.",
+    escolta: "Play",
+    pausa: "Pause",
+    progres: "Audio position",
+    text: "Read the text",
+    context: "See it in the explorer",
+    sintetica: "synthetic voice",
+    error: "The audio could not be loaded.",
+    sense_foto: "No photograph",
+    com_h: "How it was made",
+    com: "Each member's voice was imitated with an artificial intelligence model from a few seconds of a recording of them, and then read the passage. Stage directions were removed from the texts and a few transcription errors were corrected.",
+    fonts_h: "Where each voice comes from",
+    credits_h: "Photo credits",
+    credits: "The photographs are not covered by this site's licence: each one has its own terms, and for five of them the source states no licence.",
+  },
+}[llengua];
+
+const TVE = ["francesc_viadiu_i_vendrell", "goncal_yvars_i_meseguer", "joan_casanelles_i_ibars", "josep_andreu_i_abello", "josep_tarradellas_i_joan"];
+const nom = (id) => persones.find((p) => p.id === id).nom;
+const FONTS = llengua === "ca"
+  ? [
+      ["Francesc Macià", "una gravació datada el 14 d'abril de 1931."],
+      ["Lluís Companys", "la gravació «Companys. Paraules de president», de l'Arxiu Nacional de Catalunya."],
+      [TVE.map(nom).join(", "), "un programa de TVE Catalunya previ al retorn de Tarradellas. Hi parlen dècades després de la República: per això les veus sonen més grans del que ho eren al Parlament."],
+    ]
+  : [
+      ["Francesc Macià", "a recording dated 14 April 1931."],
+      ["Lluís Companys", "the recording “Companys. Paraules de president”, from the Arxiu Nacional de Catalunya."],
+      [TVE.map(nom).join(", "), "a TVE Catalunya programme made ahead of Tarradellas's return. They speak decades after the Republic, so the voices sound older than they were in Parliament."],
+    ];
+
+const TITOLS = {
+  "francesc_macia_DSPC_1932-12-06_Sessio_001_8": ["S'obren les Corts catalanes", "Opening the Catalan Corts"],
+  "francesc_macia_DSPC_1932-12-14_Sessio_006_13": ["La independència del president de la Cambra", "The independence of the Speaker"],
+  "francesc_macia_DSPC_1932-12-14_Sessio_006_29": ["La promesa solemne", "The solemn pledge"],
+  "lluis_companys_DSPC_1932-12-06_Sessio_001_9": ["Salutació als pobles germans", "Greetings to the sister peoples"],
+  "lluis_companys_DSPC_1934-06-12_Sessio_179_6": ["La llibertat de Catalunya, en plet", "Catalonia's freedom in dispute"],
+  "lluis_companys_DSPC_1936-05-05_Sessio_214_188": ["«L'únic responsable»", "“The only one responsible”"],
+  "josep_andreu_i_abello_DSPC_1936-05-20_Sessio_223_23": ["La successió intestada", "Intestate succession"],
+  "josep_andreu_i_abello_DSPC_1936-06-25_Sessio_241_53": ["Una esmena rebutjada", "An amendment turned down"],
+  "goncal_yvars_i_meseguer_DSPC_1933-12-14_Sessio_132_150": ["L'ajornament de les municipals", "Postponing the local elections"],
+  "goncal_yvars_i_meseguer_DSPC_1934-03-13_Sessio_164_64": ["Contra la centralització", "Against centralisation"],
+  "francesc_viadiu_i_vendrell_DSPC_1936-06-10_Sessio_234_241": ["Un porxo i un estraperlo", "A porch and a racket"],
+  "francesc_viadiu_i_vendrell_DSPC_1936-07-01_Sessio_245_186": ["El porxo de la casa Aguilar", "The porch of the Aguilar house"],
+  "joan_casanelles_i_ibars_DSPC_1932-12-08_Sessio_003_11": ["El càrrec de comissari", "The post of commissioner"],
+  "joan_casanelles_i_ibars_DSPC_1932-12-09_Sessio_004_9": ["La incapacitat del senyor Rovira", "Mr Rovira's ineligibility"],
+  "josep_tarradellas_i_joan_DSPC_1933-10-24_Sessio_110_56": ["La revista dels Escamots", "The Escamots parade"],
+  "josep_tarradellas_i_joan_DSPC_1933-12-14_Sessio_132_96": ["Rèplica al conseller de Governació", "Reply to the Minister of the Interior"],
+};
+const titolClip = (id) => {
+  if (!TITOLS[id]) throw new Error(`Missing title for clip ${id}`);
+  return TITOLS[id][llengua === "ca" ? 0 : 1];
+};
+const fmtData = (d) => new Intl.DateTimeFormat(llengua === "ca" ? "ca-ES" : "en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+const fmtDurada = (s) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
+const inicials = (n) => n.split(" ").filter((w) => /^\p{Lu}/u.test(w)).slice(0, 2).map((w) => w[0]).join("");
+const ambFoto = persones.filter((p) => fotos[p.id]);
+---
+<Base llengua={llengua} pagina="veus" titol={T.nav} descripcio={T.descripcio}>
+  <Portadella avantitol={T.avantitol} titol={T.titol} sub={T.entradeta} />
+  <div class="contenidor pagina">
+    <p class="avis-esborrany avis-veus"><strong>{T.avis_h}</strong> {T.avis}</p>
+
+    <ul class="persones" data-error={T.error} data-escolta={T.escolta} data-pausa={T.pausa}>
+      {persones.map((p) => {
+        const foto = fotos[p.id];
+        return (
+          <li class="persona">
+            {foto
+              ? <img class="retrat" src={arrel(`veus/fotos/${foto.fitxer}`)} width={foto.ample} height={foto.alt_px} alt={foto.alt[llengua]} loading="lazy" />
+              : <div class="retrat retrat-buit" role="img" aria-label={T.sense_foto}><span>{inicials(p.nom)}</span></div>}
+            <div class="fitxa">
+              <h2>{p.nom}</h2>
+              <p class="nota">{p.circumscripcio}</p>
+              <ul class="clips">
+                {p.clips.map((c) => (
+                  <li class="clip">
+                    <h3>{titolClip(c.id)}</h3>
+                    <p class="nota meta">
+                      <time datetime={c.data}>{fmtData(c.data)}</time>
+                      <span class="partit" style={`--c:${colorPartit(c.partit)}`} title={partits[c.partit]?.nom}>{c.partit}</span>
+                      <span>{T.sintetica}</span>
+                    </p>
+                    <div class="reproductor">
+                      <button type="button" class="play" aria-label={`${T.escolta}: ${titolClip(c.id)}`} data-titol={titolClip(c.id)}>
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                          <path class="i-play" d="M8 5v14l11-7z" fill="currentColor" />
+                          <path class="i-pausa" d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" />
+                        </svg>
+                      </button>
+                      <input type="range" min="0" max={c.durada} step="0.1" value="0" aria-label={`${T.progres}: ${titolClip(c.id)}`} />
+                      <span class="temps">{fmtDurada(c.durada)}</span>
+                      <audio preload="none" src={arrel(`veus/audio/${c.id}.mp3`)}></audio>
+                    </div>
+                    <p class="nota error" role="status" hidden></p>
+                    <details>
+                      <summary>{T.text}</summary>
+                      <blockquote lang="ca">{c.text}</blockquote>
+                      <a href={explorador(llengua, { llegir: c.intervencio })}>{T.context} →</a>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+
+    <section class="estret">
+      <h2>{T.com_h}</h2>
+      <p>{T.com}</p>
+      <h3>{T.fonts_h}</h3>
+      <ul>
+        {FONTS.map(([qui, font]) => <li><strong>{qui}:</strong> {font}</li>)}
+      </ul>
+      {ambFoto.length > 0 && (
+        <Fragment>
+          <h3>{T.credits_h}</h3>
+          <p>{T.credits}</p>
+          <ul>
+            {ambFoto.map((p) => {
+              const f = fotos[p.id];
+              return (
+                <li><strong>{p.nom}:</strong> <a href={f.font_url}>{f.titol}</a>. {f.autor[llengua]}. {f.llicencia_url
+                  ? <a href={f.llicencia_url}>{f.llicencia[llengua]}</a>
+                  : f.llicencia[llengua]}.</li>
+              );
+            })}
+          </ul>
+        </Fragment>
+      )}
+    </section>
+  </div>
+</Base>
+
+<script>
+  const llista = document.querySelector<HTMLElement>(".persones")!;
+  const fmt = (s: number) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
+  const reproductors = [...llista.querySelectorAll<HTMLElement>(".clip")].map((clip) => ({
+    clip,
+    audio: clip.querySelector("audio")!,
+    boto: clip.querySelector<HTMLButtonElement>(".play")!,
+    barra: clip.querySelector<HTMLInputElement>("input")!,
+    temps: clip.querySelector<HTMLElement>(".temps")!,
+    error: clip.querySelector<HTMLElement>(".error")!,
+  }));
+
+  for (const r of reproductors) {
+    const total = Number(r.barra.max);
+    const pinta = () => {
+      r.barra.value = String(r.audio.currentTime);
+      r.temps.textContent = fmt(r.audio.currentTime > 0 ? Math.max(0, total - r.audio.currentTime) : total);
+    };
+    const estat = (sona: boolean) => {
+      r.clip.classList.toggle("sona", sona);
+      r.boto.setAttribute("aria-label", `${sona ? llista.dataset.pausa : llista.dataset.escolta}: ${r.boto.dataset.titol}`);
+    };
+    const falla = () => {
+      estat(false);
+      r.error.textContent = llista.dataset.error!;
+      r.error.hidden = false;
+    };
+    r.boto.addEventListener("click", () => {
+      if (!r.audio.paused) return r.audio.pause();
+      // One voice at a time.
+      for (const altre of reproductors) if (altre !== r) altre.audio.pause();
+      r.error.hidden = true;
+      // Pausing while it is still loading also rejects play(): that is not an error.
+      r.audio.play().catch((e) => { if (e.name !== "AbortError") falla(); });
+    });
+    r.barra.addEventListener("input", () => {
+      r.audio.currentTime = Number(r.barra.value);
+      pinta();
+    });
+    r.audio.addEventListener("play", () => estat(true));
+    r.audio.addEventListener("pause", () => estat(false));
+    r.audio.addEventListener("timeupdate", pinta);
+    r.audio.addEventListener("ended", () => {
+      r.audio.currentTime = 0;
+      estat(false);
+      pinta();
+    });
+  }
+</script>
+
+<style>
+  .avis-veus { max-width: 72ch; margin: 0 0 2.5rem; font-size: 1rem; }
+  .pagina > .persones { max-width: none; font: inherit; }
+  .persones, .clips { list-style: none; margin: 0; padding: 0; }
+  .persona { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 1.75rem; margin: 0; padding: 2rem 0; border-top: 1px solid var(--linia); }
+  .retrat { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; filter: grayscale(1) sepia(0.18); border: 1px solid var(--linia); display: block; }
+  .retrat-buit { display: grid; place-items: center; background: var(--paper-2); color: var(--tinta-2); font: 600 2rem var(--serif); filter: none; }
+  .pagina .fitxa h2 { margin: 0; font-size: 1.6rem; padding: 0; border: 0; }
+  .fitxa > .nota { margin: 0.15rem 0 1.1rem; }
+  .clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 1.5rem 2rem; align-items: start; }
+  .pagina .clip { margin: 0; }
+  .clip h3 { margin: 0; font-size: 1.08rem; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem; margin: 0.25rem 0 0.6rem; }
+  .reproductor { display: flex; align-items: center; gap: 0.7rem; }
+  .play { flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--accent); background: transparent; color: var(--accent); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .play:hover { background: var(--paper-2); }
+  .sona .play { background: var(--accent); color: var(--paper); }
+  .i-pausa, .sona .i-play { display: none; }
+  .sona .i-pausa { display: inline; }
+  .reproductor input { flex: 1; min-width: 0; height: 1.5rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .temps { font: 0.8rem var(--mono); color: var(--tinta-2); min-width: 2.4rem; text-align: right; }
+  .error { color: var(--segell); margin: 0.4rem 0 0; }
+  details { margin-top: 0.5rem; font-size: 0.92rem; }
+  summary { cursor: pointer; color: var(--accent); width: fit-content; }
+  blockquote { margin: 0.5rem 0; padding-left: 0.9rem; border-left: 2px solid var(--linia); font: 1rem/1.55 var(--serif); }
+  @media (max-width: 620px) {
+    .persona { grid-template-columns: 1fr; gap: 1rem; }
+    .retrat { width: 110px; }
+  }
+</style>

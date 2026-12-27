@@ -11,21 +11,29 @@ const T = {
     oradors: "Els quinze oradors amb més paraules",
     oradors_nota: (nom, n) => `Sense comptar les paraules dites presidint la sessió. ${nom} en té ${n} més presidint.`,
     partits: "Paraules i escons per partit",
-    partits_nota: "Paraules segons el partit a la data de la intervenció, sense presidència, ni lectures, ni capçaleres sense orador. Escons: diputats de cada partit a la Relació de diputats (83).",
-    paraules: "paraules",
+    partits_nota: "Paraules segons el partit a la data de la intervenció, sense presidència, ni lectures, ni capçaleres sense orador. Escons: diputats de cada candidatura del 1932, d'un total de 83. El PNRE i el PSUC es van crear després, amb diputats elegits per ERC i la USC. IND és Manuel Corachan, conseller de Sanitat el 1936, que no era diputat.",
+    paraules: "Paraules",
     pct_paraules: "% paraules",
-    pct_escons: "% escons",
+    escons: "Escons",
+    sense_escons: "Sense escons a les eleccions del 1932",
+    b_paraules: "paraules",
+    b_escons: "escons",
     partit: "Partit",
+    orador: "Orador",
   },
   en: {
     oradors: "The fifteen speakers with the most words",
     oradors_nota: (nom, n) => `Words spoken while chairing the session are not counted. ${nom} has ${n} more as chair.`,
     partits: "Words and seats by party",
-    partits_nota: "Words by the speaker's party on the date of the speech, leaving out the chair, readings and headers without a speaker. Seats: members of each party in the Parliament's list of members (83).",
-    paraules: "words",
+    partits_nota: "Words by the speaker's party on the date of the speech, leaving out the chair, readings and headers without a speaker. Seats: members elected on each 1932 ticket, out of 83. The PNRE and the PSUC were created later, with members elected for ERC and the USC. IND is Manuel Corachan, Minister of Health in 1936, who was not a member.",
+    paraules: "Words",
     pct_paraules: "% words",
-    pct_escons: "% seats",
+    escons: "Seats",
+    sense_escons: "No seats in the 1932 election",
+    b_paraules: "words",
+    b_escons: "seats",
     partit: "Party",
+    orador: "Speaker",
   },
 }[llengua];
 
@@ -38,12 +46,19 @@ const totalEscons = o.partits.reduce((s, p) => s + (p.diputats_fullet ?? 0), 0);
 const files = o.partits
   .filter((p) => p.paraules > 0 || p.diputats_fullet > 0)
   .map((p) => ({ ...p, pp: (100 * p.paraules) / totalParaules, pe: (100 * (p.diputats_fullet ?? 0)) / totalEscons }));
+// Parties created after the 1932 election, or with speakers who were not members, had no seats of their own.
+const grups = [
+  { nom: null, files: files.filter((f) => f.diputats_fullet > 0) },
+  { nom: T.sense_escons, files: files.filter((f) => !f.diputats_fullet) },
+];
 const pct = (v) => new Intl.NumberFormat(llengua === "ca" ? "ca-ES" : "en-GB", { maximumFractionDigits: 1 }).format(v);
 const maxPct = Math.max(...files.map((f) => Math.max(f.pp, f.pe)));
 ---
 <div class="oradors">
   <figure>
     <figcaption><h3>{T.oradors}</h3></figcaption>
+    <div class="rank-cos">
+    <p class="rank-cap" aria-hidden="true"><span>{T.orador}</span><span>{T.partit}</span><span>{T.paraules}</span></p>
     <ol class="rank">
       {top.map((p) => {
         return (
@@ -56,25 +71,29 @@ const maxPct = Math.max(...files.map((f) => Math.max(f.pp, f.pe)));
         );
       })}
     </ol>
+    </div>
     <p class="nota">{T.oradors_nota(presideix.nom, fmtNum(presideix.paraules - presideix.paraules_sense_presidencia, llengua))}</p>
   </figure>
   <figure>
     <figcaption><h3>{T.partits}</h3></figcaption>
     <table class="taula taula-partits">
-      <thead><tr><th scope="col">{T.partit}</th><th scope="col" class="num">{T.pct_paraules}</th><th scope="col" class="num">{T.pct_escons}</th><th scope="col"><span class="visualment-amagat">%</span></th></tr></thead>
+      <thead><tr><th scope="col">{T.partit}</th><th scope="col" class="num">{T.pct_paraules}</th><th scope="col" class="num">{T.escons}</th><th scope="col" class="clau"><span><i class="c-par"></i>{T.b_paraules}</span> <span><i class="c-esc"></i>{T.b_escons}</span></th></tr></thead>
+      {grups.map((grup) => (
       <tbody>
-        {files.map((f) => (
+        {grup.nom && <tr class="grup"><th scope="rowgroup" colspan="4">{grup.nom}</th></tr>}
+        {grup.files.map((f) => (
           <tr>
             <th scope="row"><span class="partit" style={`--c:${colorPartit(f.sigla)}`} title={partits[f.sigla]?.nom}>{f.sigla}</span></th>
-            <td class="num">{pct(f.pp)}</td>
-            <td class="num">{pct(f.pe)}</td>
+            <td class="num">{f.pp > 0 && f.pp < 0.05 ? `<${pct(0.1)}` : pct(f.pp)}</td>
+            <td class="num">{f.diputats_fullet || "–"}</td>
             <td class="barres-doble" aria-hidden="true">
               <span class="b-par" style={`--w:${(100 * f.pp) / maxPct}%; --c:${colorPartit(f.sigla)}`}></span>
-              <span class="b-esc" style={`--w:${(100 * f.pe) / maxPct}%`}></span>
+              {f.pe > 0 && <span class="b-esc" style={`--w:${(100 * f.pe) / maxPct}%`}></span>}
             </td>
           </tr>
         ))}
       </tbody>
+      ))}
     </table>
     <p class="nota">{T.partits_nota}</p>
   </figure>
@@ -84,17 +103,32 @@ const maxPct = Math.max(...files.map((f) => Math.max(f.pp, f.pe)));
   .oradors { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
   @media (max-width: 860px) { .oradors { grid-template-columns: 1fr; } }
   figure { margin: 0; }
+  /* Title, body and note share rows, so both tables start and end at the same height. */
+  @media (min-width: 861px) {
+    .oradors { grid-template-rows: auto 1fr auto; row-gap: 0; }
+    .oradors > figure { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+    .taula-partits { height: 100%; }
+  }
+  .taula-partits thead tr { height: 2.1rem; }
+  .taula-partits :is(th, td) { vertical-align: middle; }
+  .rank-cos { display: flex; flex-direction: column; }
+  .rank-cap { display: grid; grid-template-columns: minmax(0, 15rem) 3.6rem 1fr; align-items: center; gap: 0.4rem; height: 2.1rem; margin: 0; border-bottom: 2px solid var(--tinta); font: 500 0.78rem var(--mono); color: var(--tinta-2); }
+  .rank-cap span:last-child { text-align: right; }
   figcaption h3 { margin-top: 0; }
-  .rank { list-style: none; margin: 0; padding: 0; counter-reset: r; }
-  .rank li { display: grid; grid-template-columns: 1.6rem minmax(0, 13rem) 3.6rem 1fr 4.5rem; align-items: center; gap: 0.4rem; font-size: 0.88rem; padding: 0.15rem 0; counter-increment: r; }
+  .rank { flex: 1; display: grid; grid-auto-rows: 1fr; list-style: none; margin: 0; padding: 0; counter-reset: r; }
+  .rank li { display: grid; grid-template-columns: 1.6rem minmax(0, 13rem) 3.6rem 1fr 4.5rem; align-items: center; gap: 0.4rem; font-size: 0.88rem; padding: 0.15rem 0; border-bottom: 1px solid var(--linia); counter-increment: r; }
   .rank li::before { content: counter(r); color: var(--tinta-2); font: 0.8rem var(--mono); text-align: right; }
   .rank-nom { color: var(--tinta); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--serif); }
   .rank-barra { height: 0.6rem; width: var(--w); background: var(--c); border-radius: 1px; }
   .rank-n { text-align: right; font-variant-numeric: tabular-nums; color: var(--tinta-2); }
-  @media (max-width: 520px) { .rank li { grid-template-columns: 1.4rem 1fr 3.4rem 4.2rem; } .rank-barra { display: none; } }
+  @media (max-width: 520px) { .rank li { grid-template-columns: 1.4rem 1fr 3.4rem 4.2rem; } .rank-barra { display: none; } .rank-cap { grid-template-columns: 1fr 3.4rem 4.2rem; } }
   .barres-doble { width: 45%; }
   .barres-doble span { display: block; height: 0.45rem; width: var(--w); margin: 0.12rem 0; border-radius: 1px; }
   .b-par { background: var(--c); }
   .b-esc { background: transparent; border: 1px solid var(--tinta-2); height: 0.4rem !important; }
-  .visualment-amagat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .taula .grup th { padding-top: 0.8rem; font: 500 0.78rem var(--mono); color: var(--tinta-2); vertical-align: bottom; }
+  .clau span { white-space: nowrap; margin-right: 0.6rem; }
+  .clau i { display: inline-block; width: 0.9rem; height: 0.5rem; margin: 0 0.3rem 0 0; }
+  .clau .c-esc { border: 1px solid var(--tinta-2); }
+  .c-par { background: var(--tinta-2); }
 </style>

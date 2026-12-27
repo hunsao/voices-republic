@@ -1,0 +1,70 @@
+---
+// Table of governments, grouped by President of the Generalitat.
+import { ginys, partits } from "../lib/dades.js";
+import { colorPartit } from "../lib/partits.js";
+import { nomGovern, dirigent, NOTA_GOVERNS } from "../lib/governs.js";
+interface Props { llengua: "ca" | "en" }
+const { llengua } = Astro.props;
+const T = {
+  ca: { titol: "Els governs, un per un", govern: "Govern", dates: "Dates", dirigia: "Qui el dirigia", partits: "Partits", president: "president de la Generalitat", suspensio: "Parlament suspès", fins: "–" },
+  en: { titol: "The governments, one by one", govern: "Government", dates: "Dates", dirigia: "Led by", partits: "Parties", president: "President of the Generalitat", suspensio: "Parliament suspended", fins: "–" },
+}[llengua];
+const fmt = new Intl.DateTimeFormat(llengua === "ca" ? "ca-ES" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+const data = (d) => fmt.format(new Date(`${d}T12:00:00`));
+const governs = ginys.hemicicle.governs;
+// Consecutive governments under the same president; the suspension (no president) stands on its own.
+const grups = [];
+for (const g of governs) {
+  if (g.president && grups.at(-1)?.president === g.president) grups.at(-1).governs.push(g);
+  else grups.push({ president: g.president, governs: [g] });
+}
+---
+<section class="governs" aria-labelledby="h-governs">
+  <h3 id="h-governs">{T.titol}</h3>
+  <table>
+    <thead><tr><th scope="col">{T.govern}</th><th scope="col">{T.dates}</th><th scope="col">{T.dirigia}</th><th scope="col">{T.partits}</th></tr></thead>
+    {grups.map((grup) => (
+      <tbody>
+        {grup.president
+          ? <tr class="grup"><th scope="rowgroup" colspan="4"><strong>{grup.president}</strong>, {T.president}</th></tr>
+          : <tr class="suspes"><td colspan="4">{T.suspensio}: {data(grup.governs[0].inici)} {T.fins} {data(grup.governs[0].fi)}</td></tr>}
+        {grup.president && grup.governs.map((g) => {
+          const d = dirigent(g, llengua);
+          return (
+            <tr>
+              <th scope="row">{nomGovern(g, llengua)}</th>
+              <td class="dates">{data(g.inici)} {T.fins} {data(g.fi)}</td>
+              <td>{d.nom}<small>{d.carrec}</small></td>
+              <td class="partits">{g.partits.map((p) => <span class="partit" style={`--c:${colorPartit(p)}`} title={partits[p]?.nom ?? p}>{p}</span>)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    ))}
+  </table>
+  <p class="nota">{NOTA_GOVERNS[llengua]}</p>
+</section>
+
+<style>
+  .governs { margin-top: 2.5rem; }
+  h3 { font-size: 1.35rem; margin: 0 0 0.8rem; }
+  table { width: 100%; background: var(--carta); border: 1px solid var(--linia); border-top: 3px solid var(--segell); font-size: 0.95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 0.65rem 1rem; }
+  thead th { font: 500 0.78rem var(--mono); color: var(--tinta-2); }
+  tbody tr { border-top: 1px solid var(--linia); }
+  tbody th { font-weight: 600; }
+  .grup th { font: 1.05rem var(--serif); background: var(--paper-2); }
+  .suspes td { font: italic 1rem var(--serif); color: var(--tinta-2); text-align: center; background: var(--paper); }
+  .dates { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  small { display: block; color: var(--tinta-2); font-size: 0.84rem; }
+  .partits { min-width: 9rem; }
+  .partit { margin: 0 0.3rem 0.3rem 0; }
+  .nota { margin-top: 1rem; }
+  @media (max-width: 760px) {
+    table, tbody, tr, th, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    tbody tr:not(.grup, .suspes) { padding: 0.7rem 1rem; }
+    tbody tr:not(.grup, .suspes) > * { padding: 0.1rem 0; }
+    .partits { margin-top: 0.35rem; }
+  }
+</style>

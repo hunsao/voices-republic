@@ -1,7 +1,9 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { manifest, fitxers, fmtBytes, fmtNum } from "../../lib/dades.js";
-import { t, explorador } from "../../lib/i18n.js";
+import Portadella from "../../components/Portadella.astro";
+import Document from "../../components/Document.astro";
+import { manifest, fmtNum } from "../../lib/dades.js";
+import { t, arrel, explorador } from "../../lib/i18n.js";
 import { CORA, PAQUET_R, urlDataset } from "../../lib/publicacio.js";
 
 export function getStaticPaths() {
@@ -37,22 +39,6 @@ const VARS = [
   ["text", "text de la intervenció", "text of the speech"],
 ];
 
-const DESC = {
-  "INTERVENCIONS/intervencions_1932_1938.csv": ["Una fila per intervenció (fitxer principal)", "One row per speech (main file)"],
-  "INTERVENCIONS/_persones.csv": ["Una fila per orador", "One row per speaker"],
-  "CODEBOOK.pdf": ["Documentació completa", "Full documentation"],
-  "README.md": ["Guia ràpida", "Quick guide"],
-  "CHANGELOG.md": ["Canvis per data", "Changes by date"],
-  "LICENSE": ["Llicència (CC BY 4.0)", "Licence (CC BY 4.0)"],
-  "CITATION.cff": ["Cita en format CFF", "Citation in CFF"],
-  "FONTS_I_REVISIO/SOURCES_AND_REVIEW.md": ["Fonts, casos dubtosos i decisions", "Sources, doubtful cases and decisions"],
-  "FONTS_I_REVISIO/review_cases.csv": ["Els mateixos casos en taula", "The same cases as a table"],
-};
-const ordre = (c) =>
-  c.endsWith("intervencions_1932_1938.csv") ? 0 : c.startsWith("INTERVENCIONS/") ? 1 : c === "CODEBOOK.pdf" ? 2 : c.startsWith("DADES/") ? 4 : 3;
-const llista = [...fitxers].sort((a, b) => ordre(a.cami) - ordre(b.cami) || a.cami.localeCompare(b.cami));
-const desc = (c) => DESC[c]?.[ca ? 0 : 1] ?? (c.startsWith("DADES/") ? (ca ? "Taula de referència" : "Reference table") : "");
-
 const py = `import pandas as pd
 
 # ${ca ? "Fitxer descarregat de CORA" : "File downloaded from CORA"}
@@ -76,16 +62,19 @@ parl_trend("estatut", group = "party")`;
 ---
 <Base llengua={llengua} pagina="dades" titol={ca ? "Dades" : "Data"}
   descripcio={ca ? "On trobar el corpus (CORA i el paquet d'R parlcat2Rep), diccionari de variables i exemples en R i Python." : "Where to find the corpus (CORA and the parlcat2Rep R package), variable dictionary, and examples in R and Python."}>
-  <article class="contenidor pagina">
-    <h1>{ca ? "Dades" : "Data"}</h1>
-    <p class="entradeta estret">{ca
-      ? `El corpus es distribueix en fitxers CSV (UTF-8 amb BOM, separats per comes, dates AAAA-MM-DD) i a través d'un paquet d'R. Els noms de les variables i dels valors són en català; tots es defineixen al codebook.`
-      : `The corpus is distributed as CSV files (UTF-8 with BOM, comma-separated, dates as YYYY-MM-DD) and through an R package. Variable and value names are in Catalan; all are defined in the codebook.`}</p>
+  <Portadella
+    avantitol={ca ? "Per a la recerca" : "For research"}
+    titol={ca ? "Dades" : "Data"}
+    sub={ca ? "El corpus complet, en fitxers CSV i a través d'un paquet d'R." : "The full corpus, as CSV files and through an R package."} />
+  <Document llengua={llengua}>
+    <p class="estret">{ca
+      ? `Els fitxers CSV són en UTF-8 amb BOM, separats per comes i amb les dates en format AAAA‑MM‑DD. Els noms de les variables i dels valors són en català; tots es defineixen al codebook.`
+      : `The CSV files are in UTF-8 with BOM, comma-separated, with dates as YYYY‑MM‑DD. Variable and value names are in Catalan; all are defined in the codebook.`}</p>
     <p class="avis-esborrany estret">{t(llengua, "esborrany")}</p>
 
     <h2>{ca ? "On són les dades" : "Where the data are"}</h2>
-    <div class="vies">
-      <section class="via">
+    <div class="targetes vies">
+      <section class="targeta via">
         <h3>{ca ? "Dipòsit a CORA" : "Deposit in CORA"}</h3>
         {ca
           ? <p>El dataset complet (CSV, codebook, taules de referència i documentació de la revisió) es publica a <a href={CORA.portal}>{CORA.nom}</a>, amb DOI. És la font canònica per citar-lo i descarregar-lo.</p>
@@ -94,14 +83,15 @@ parl_trend("estatut", group = "party")`;
           ? <p><a class="boto boto-ple" href={dataset}>{ca ? "Anar al dipòsit" : "Go to the deposit"} →</a></p>
           : <p class="pendent">{ca ? "En preparació: l'enllaç i el DOI s'afegiran quan el dipòsit sigui públic." : "In preparation: the link and the DOI will be added once the deposit is public."}</p>}
       </section>
-      <section class="via">
+      <section class="targeta via">
+        <img class="emblema" src={arrel("img/parlcat2rep.webp")} width="440" height="402" alt="" loading="lazy" />
         <h3>{ca ? "Paquet d'R" : "R package"}: <code>{PAQUET_R.nom}</code></h3>
         <p>{ca
           ? "Les metadades i les taules de referència van dins el paquet; el text es baixa una sola vegada i queda en memòria cau. Inclou funcions per cercar, comptar, fer tendències i passar a quanteda o tidytext."
           : "Metadata and reference tables ship with the package; the text is downloaded once and cached. It includes functions to search, count, compute trends, and convert to quanteda or tidytext."}</p>
         <p><a href={PAQUET_R.repo}>{PAQUET_R.repo.replace("https://", "")}</a></p>
       </section>
-      <section class="via">
+      <section class="targeta via">
         <h3>{ca ? "Explorador" : "Explorer"}</h3>
         <p>{ca
           ? "Per llegir i cercar sense instal·lar res. Exporta els resultats de cada cerca en CSV o Markdown."
@@ -109,51 +99,6 @@ parl_trend("estatut", group = "party")`;
         <p><a href={explorador(llengua)}>{ca ? "Obrir l'explorador" : "Open the explorer"} →</a></p>
       </section>
     </div>
-
-    <h3>{ca ? "Què hi ha al dipòsit" : "What the deposit contains"}</h3>
-    <div class="desplacable">
-      <table class="taula">
-        <thead><tr><th scope="col">{ca ? "Fitxer" : "File"}</th><th scope="col">{ca ? "Contingut" : "Content"}</th><th scope="col" class="num">{ca ? "Mida" : "Size"}</th><th scope="col">SHA-256</th></tr></thead>
-        <tbody>
-          {llista.map((f) => (
-            <tr>
-              <td><code>{f.cami}</code></td>
-              <td>{desc(f.cami)}</td>
-              <td class="num">{fmtBytes(f.bytes, llengua)}</td>
-              <td><code class="hash" title={f.sha256}>{f.sha256.slice(0, 12)}…</code></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <p class="nota">{ca
-      ? `Versió ${manifest.dataset.versio}. Les sumes SHA-256 permeten comprovar que els fitxers descarregats són els d'aquesta versió.`
-      : `Version ${manifest.dataset.versio}. The SHA-256 sums let you check that downloaded files belong to this version.`}</p>
-
-    <h2>{ca ? "Abans de comptar" : "Before counting"}</h2>
-    <ul class="estret">
-      {ca ? (
-        <Fragment>
-          <li><strong>Per partit, feu servir <code>party_data</code></strong> (el partit a la data), no <code>party</code> (la candidatura de 1932).</li>
-          <li><strong>La presidència pesa molt.</strong> Les intervencions amb <code>resolucio == "presidencia_sessio"</code> són el treball de presidir la sessió: excloeu-les per estudiar qui parla.</li>
-          <li><strong>Les lectures del secretari</strong> (<code>secretari_lectura</code>) no són discursos: el text és dels signants del document llegit.</li>
-          <li><strong>Sense persona.</strong> Filtreu per <code>nom_sencer</code> no buit quan calgui un orador identificat.</li>
-          <li><strong><code>assignacio_dubtosa</code></strong> marca {fmtNum(x.dubtoses, llengua)} intervencions amb un límit conegut, entre elles les de «la Majoria», assignades a ERC.</li>
-          <li><strong>Govern o oposició</strong> en una data: creueu amb <code>DADES/governs.csv</code>. Circumscripció: <code>DADES/diputats.csv</code>.</li>
-          <li><strong>Pocs mesos, poques sessions.</strong> El 1935 no hi ha sessions, i el 1937–1938 només n'hi ha cinc: les proporcions d'aquests anys són inestables.</li>
-        </Fragment>
-      ) : (
-        <Fragment>
-          <li><strong>For parties, use <code>party_data</code></strong> (party on the date), not <code>party</code> (1932 ticket).</li>
-          <li><strong>Chairing weighs a lot.</strong> Speeches with <code>resolucio == "presidencia_sessio"</code> are the work of chairing the session: leave them out to study who speaks.</li>
-          <li><strong>Readings by the secretary</strong> (<code>secretari_lectura</code>) are not speeches: the text belongs to the signatories of the document read.</li>
-          <li><strong>No person.</strong> Filter on a non-empty <code>nom_sencer</code> when you need an identified speaker.</li>
-          <li><strong><code>assignacio_dubtosa</code></strong> flags {fmtNum(x.dubtoses, llengua)} speeches with a known limitation, including those by "la Majoria", assigned to ERC.</li>
-          <li><strong>Government or opposition</strong> on a date: merge with <code>DADES/governs.csv</code>. Constituency: <code>DADES/diputats.csv</code>.</li>
-          <li><strong>Few sessions, unstable shares.</strong> There are no sessions in 1935, and only five in 1937–1938.</li>
-        </Fragment>
-      )}
-    </ul>
 
     <h2>{ca ? "Primers passos" : "First steps"}</h2>
     <div class="codi">
@@ -170,20 +115,44 @@ parl_trend("estatut", group = "party")`;
         </tbody>
       </table>
     </div>
-    <p class="nota">{ca ? "Valors, recomptes i taules de referència: " : "Values, counts and reference tables: "}<code>CODEBOOK.pdf</code>, {ca ? "al dipòsit" : "in the deposit"}.</p>
+    <p class="nota">{ca ? "Els valors, els recomptes i les taules de referència són al codebook." : "Values, counts and reference tables are in the codebook."}</p>
 
     <h2>{ca ? "Llicència" : "Licence"}</h2>
     <p class="estret">{ca ? "Dades i documentació: " : "Data and documentation: "}<a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 (CC BY 4.0)</a>. {ca ? "Els PDF originals són del Parlament de Catalunya." : "The original PDFs belong to the Parliament of Catalonia."}</p>
-  </article>
+
+    <h2>{ca ? "Consells abans de comptar" : "Tips before counting"}</h2>
+    <ul class="estret">
+      {ca ? (
+        <Fragment>
+          <li><strong>Per partit, feu servir <code>party_data</code></strong> (el partit a la data), no <code>party</code> (la candidatura de 1932).</li>
+          <li><strong>La presidència pesa molt.</strong> Per estudiar qui parla, excloeu les intervencions de qui presideix la sessió: <code>resolucio == "presidencia_sessio"</code>.</li>
+          <li><strong>Els documents llegits o impresos</strong> durant la sessió (<code>resolucio == "document"</code>) són files a part, sense orador ni partit.</li>
+          <li><strong>Les lectures del secretari</strong> (<code>secretari_lectura</code>) no són discursos: el text és dels signants del document llegit.</li>
+          <li><strong>Sense persona.</strong> Filtreu per <code>nom_sencer</code> no buit quan calgui un orador identificat.</li>
+          <li><strong><code>assignacio_dubtosa</code></strong> marca {fmtNum(x.dubtoses, llengua)} intervencions amb un límit conegut, entre elles les de «la Majoria», assignades a ERC.</li>
+          <li><strong>Govern o oposició</strong> en una data: creueu amb <code>DADES/governs.csv</code>. Circumscripció: <code>DADES/diputats.csv</code>.</li>
+          <li><strong>Pocs mesos, poques sessions.</strong> El 1935 no hi ha sessions, i el 1937–1938 només n'hi ha cinc: les proporcions d'aquests anys són inestables.</li>
+        </Fragment>
+      ) : (
+        <Fragment>
+          <li><strong>For parties, use <code>party_data</code></strong> (party on the date), not <code>party</code> (1932 ticket).</li>
+          <li><strong>Chairing weighs a lot.</strong> Speeches with <code>resolucio == "presidencia_sessio"</code> are the work of chairing the session: leave them out to study who speaks.</li>
+          <li><strong>Documents read or printed</strong> during the session (<code>resolucio == "document"</code>) are separate rows, with no speaker or party.</li>
+          <li><strong>Readings by the secretary</strong> (<code>secretari_lectura</code>) are not speeches: the text belongs to the signatories of the document read.</li>
+          <li><strong>No person.</strong> Filter on a non-empty <code>nom_sencer</code> when you need an identified speaker.</li>
+          <li><strong><code>assignacio_dubtosa</code></strong> flags {fmtNum(x.dubtoses, llengua)} speeches with a known limitation, including those by "la Majoria", assigned to ERC.</li>
+          <li><strong>Government or opposition</strong> on a date: merge with <code>DADES/governs.csv</code>. Constituency: <code>DADES/diputats.csv</code>.</li>
+          <li><strong>Few sessions, unstable shares.</strong> There are no sessions in 1935, and only five in 1937–1938.</li>
+        </Fragment>
+      )}
+    </ul>
+  </Document>
 </Base>
 
 <style>
-  .codi { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+  .codi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   .codi h3 { margin: 0 0 0.3rem; font-size: 1rem; }
-  .hash { font-size: 0.78rem; }
-  .vies { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
-  .via { border-top: 3px solid var(--tinta); padding-top: 0.5rem; }
-  .via h3 { margin: 0.2rem 0 0.4rem; }
-  .via p { font-size: 0.95rem; }
-  .pendent { font-style: italic; color: var(--tinta-2); border-left: 3px solid var(--segell); padding-left: 0.6rem; }
+  .vies { margin-bottom: 2rem; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .emblema { float: right; width: 110px; height: auto; margin: -0.4rem -0.4rem 0.5rem 1.25rem; clip-path: polygon(50% 0.5%, 91.5% 22%, 91.5% 76%, 50% 99%, 8.5% 76%, 8.5% 22%); }
+  .pendent { font-style: italic; color: var(--tinta-2); }
 </style>

@@ -1,0 +1,53 @@
+---
+// Small ranking for the home page: five speakers or five parties with the most words.
+import { ginys, partits, fmtNum } from "../lib/dades.js";
+import { colorPartit } from "../lib/partits.js";
+import { explorador } from "../lib/i18n.js";
+interface Props { llengua: "ca" | "en" }
+const { llengua } = Astro.props;
+const T = { ca: { triar: "Mostrar", oradors: "Oradors", partits: "Partits", paraules: "paraules" }, en: { triar: "Show", oradors: "Speakers", partits: "Parties", paraules: "words" } }[llengua];
+const o = ginys.oradors;
+const cinc = (files) => files.sort((a, b) => b.n - a.n).slice(0, 5);
+const llistes = [
+  { nom: T.oradors, files: cinc(o.persones.map((p) => ({ nom: p.nom, sigla: p.party, n: p.paraules_sense_presidencia, url: explorador(llengua, { persona: p.id, ordre: "llargada" }) }))) },
+  { nom: T.partits, files: cinc(o.partits.map((p) => ({ nom: partits[p.sigla]?.nom ?? p.sigla, sigla: p.sigla, n: p.paraules, url: explorador(llengua, { partit: p.sigla }) }))) },
+];
+---
+<div data-mini-oradors>
+  <div class="mini-botons" role="group" aria-label={T.triar}>
+    {llistes.map((l, i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"}>{l.nom}</button>)}
+  </div>
+  {llistes.map((l, i) => (
+    <ol hidden={i !== 0}>
+      {l.files.map((f) => (
+        <li>
+          <a href={f.url}>{f.nom}</a>
+          <span class="partit" style={`--c:${colorPartit(f.sigla)}`}>{f.sigla}</span>
+          <span class="n">{fmtNum(f.n, llengua)} {T.paraules}</span>
+          <span class="barra" style={`--w:${(100 * f.n) / l.files[0].n}%; --c:${colorPartit(f.sigla)}`}></span>
+        </li>
+      ))}
+    </ol>
+  ))}
+</div>
+
+<script>
+  for (const arrel of document.querySelectorAll("[data-mini-oradors]")) {
+    const botons = [...arrel.querySelectorAll("button")];
+    const llistes = [...arrel.querySelectorAll("ol")];
+    botons.forEach((b, k) =>
+      b.addEventListener("click", () => {
+        botons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        llistes.forEach((l, i) => (l.hidden = i !== k));
+      }));
+  }
+</script>
+
+<style>
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.3rem 0.6rem; align-items: center; margin: 0 0 0.7rem; font-size: 0.92rem; }
+  a { color: var(--tinta); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  a:hover { color: var(--segell); text-decoration: underline; }
+  .n { color: var(--tinta-2); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  .barra { grid-column: 1 / -1; height: 0.5rem; width: var(--w); background: var(--c); }
+</style>

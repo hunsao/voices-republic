@@ -1,0 +1,56 @@
+---
+import Base from "../../layouts/Base.astro";
+import Portadella from "../../components/Portadella.astro";
+import Termes from "../../components/Termes.astro";
+import Oradors from "../../components/Oradors.astro";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "ca" } }, { params: { lang: "en" } }];
+}
+const llengua = Astro.params.lang as "ca" | "en";
+const T = {
+  ca: {
+    titol: "Els debats",
+    descripcio: "De què es va parlar al Parlament de Catalunya mes a mes i qui hi va parlar més, 1932–1938.",
+    avantitol: "La paraula",
+    sub: "De què es va parlar al Parlament, i qui hi va parlar més.",
+    a_termes: "Els temes",
+    h_termes: "Quan es va parlar de…?",
+    e_termes: "Alguns dels grans temes de la legislatura, mes a mes. Cada gràfic és una cerca que podeu obrir, i modificar, a l'explorador.",
+    a_oradors: "Els oradors",
+    h_oradors: "Qui parla",
+    e_oradors: "Una cambra dominada per ERC en escons, però on la Lliga, a l'oposició, va parlar molt per sobre del seu pes.",
+  },
+  en: {
+    titol: "The debates",
+    descripcio: "What the Parliament of Catalonia talked about month by month, and who spoke the most, 1932–1938.",
+    avantitol: "The floor",
+    sub: "What the Parliament talked about, and who spoke the most.",
+    a_termes: "The topics",
+    h_termes: "When did they talk about…?",
+    e_termes: "Some of the major topics of the legislature, month by month. Each chart is a search you can open, and change, in the explorer.",
+    a_oradors: "The speakers",
+    h_oradors: "Who speaks",
+    e_oradors: "A chamber dominated by ERC in seats, but where the Lliga, in opposition, spoke well above its weight.",
+  },
+}[llengua];
+---
+<Base llengua={llengua} pagina="debats" titol={T.titol} descripcio={T.descripcio}>
+  <Portadella avantitol={T.avantitol} titol={T.titol} sub={T.sub} />
+  <section class="seccio" aria-labelledby="h-termes">
+    <div class="contenidor">
+      <p class="avantitol avantitol-linia">{T.a_termes}</p>
+      <h2 id="h-termes">{T.h_termes}</h2>
+      <p class="entradeta">{T.e_termes}</p>
+      <Termes llengua={llengua} />
+    </div>
+  </section>
+  <section class="seccio seccio-alt" aria-labelledby="h-oradors">
+    <div class="contenidor">
+      <p class="avantitol avantitol-linia">{T.a_oradors}</p>
+      <h2 id="h-oradors">{T.h_oradors}</h2>
+      <p class="entradeta">{T.e_oradors}</p>
+      <Oradors llengua={llengua} />
+    </div>
+  </section>
+</Base>

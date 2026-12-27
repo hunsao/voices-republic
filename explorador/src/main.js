@@ -1,9 +1,11 @@
 import "@fontsource/source-serif-4/400.css";
 import "@fontsource/source-serif-4/600.css";
+import "@fontsource/source-serif-4/900.css";
 import "@fontsource/source-serif-4/400-italic.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "./style.css";
 
 import { creaBase } from "./db.js";
@@ -62,7 +64,7 @@ function estatAFormulari() {
   $("#q").value = estat.q;
   const f = $("#f-filtres");
   for (const k of ["des", "fins", "persona", "partit", "govern", "rol", "circ"]) f.elements[k].value = estat[k];
-  for (const k of ["parla", "pres", "dub"]) f.elements[k].checked = estat[k] === "1";
+  for (const k of ["parla", "pres", "dub", "annex"]) f.elements[k].checked = estat[k] === "1";
   $("#ordre").value = estat.ordre;
 }
 
@@ -70,7 +72,7 @@ function formulariAEstat() {
   estat.q = $("#q").value.trim();
   const f = $("#f-filtres");
   for (const k of ["des", "fins", "persona", "partit", "govern", "rol", "circ"]) estat[k] = f.elements[k].value;
-  for (const k of ["parla", "pres", "dub"]) estat[k] = f.elements[k].checked ? "1" : "0";
+  for (const k of ["parla", "pres", "dub", "annex"]) estat[k] = f.elements[k].checked ? "1" : "0";
   estat.ordre = $("#ordre").value;
 }
 
@@ -109,6 +111,8 @@ const etiquetaPartit = (s) =>
 
 function nomOrador(r) {
   if (r.nom_sencer) return esc(r.nom_sencer);
+  if (r.resolucio === "annex") return esc(r.orador);
+  if (r.resolucio === "document") return esc(t("document"));
   return `<span class="sense">${esc(r.orador ?? t("sense_orador"))}</span>`;
 }
 
@@ -116,13 +120,14 @@ function etiquetes(r) {
   let h = etiquetaPartit(r.party_data);
   if (r.carrec && r.resolucio !== "presidencia_sessio") h += `<span class="etiq">${esc(r.carrec.toLowerCase())}</span>`;
   if (r.resolucio === "presidencia_sessio") h += `<span class="etiq">${t("presidencia")}</span>`;
+  if (r.resolucio === "annex") h += `<span class="etiq">${t("annex")}</span>`;
   if (r.dubtosa) h += `<span class="etiq etiq-avis">${t("dubtosa")}</span>`;
   return h;
 }
 
 const botoDesa = (r) =>
   `<button type="button" class="boto-text desa${desades.has(r.id) ? " desada" : ""}" data-desa="${r.id}"
-    data-qui="${esc(`${r.nom_sencer ?? r.orador ?? ""} · ${r.data}`)}">${desades.has(r.id) ? t("desada") : t("desa")}</button>`;
+    data-qui="${esc(`${r.nom_sencer ?? (r.resolucio === "document" ? t("document") : r.orador) ?? ""} · ${r.data}`)}">${desades.has(r.id) ? t("desada") : t("desa")}</button>`;
 
 function marcaDesades(ids) {
   desades = ids;
@@ -170,7 +175,7 @@ async function executa({ reinicia = true } = {}) {
       [...bind, PER_PAGINA, pagina * PER_PAGINA],
     );
     if (gen !== generacio) return;
-    $("#resum").innerHTML = t("resultats", num(tot.n), num(tot.p));
+    $("#resum").innerHTML = t(estat.annex === "1" ? "resultats_annexos" : "resultats", num(tot.n), num(tot.p));
     pintaFiles(files, reinicia);
     $("#cap").hidden = tot.n > 0;
     $("#b-mes").hidden = (pagina + 1) * PER_PAGINA >= tot.n;
@@ -213,7 +218,9 @@ function pintaFiles(files, reinicia) {
 async function tendencia(gen) {
   const mode = analisi.fts ? document.querySelector("input[name=mode]:checked").value : "nombre";
   const perPartit = $("#per-partit").checked;
-  const { from, where, bind } = clausules(estat, analisi.fts);
+  // La gràfica compta intervencions: els documents i els annexos no hi entren mai.
+  const senseAnnexos = { ...estat, annex: "0" };
+  const { from, where, bind } = clausules(senseAnnexos, analisi.fts);
   const files = await consulta(
     `SELECT i.mes AS mes, ${perPartit ? "coalesce(i.party_data, '')" : "'total'"} AS k, count(*) AS n
      FROM ${from} ${where} GROUP BY 1, 2`,
@@ -221,7 +228,7 @@ async function tendencia(gen) {
   );
   let denominador = mesos.map(() => 0);
   if (mode === "taxa") {
-    const d = clausules(estat, null, false);
+    const d = clausules(senseAnnexos, null, false);
     const den = await consulta(`SELECT i.mes AS mes, count(*) AS n FROM ${d.from} ${d.where} GROUP BY 1`, d.bind);
     const idx = new Map(den.map((r) => [r.mes, r.n]));
     denominador = mesos.map((m) => idx.get(m) ?? 0);
@@ -279,6 +286,14 @@ async function obreLector(id, { mantenContext = false } = {}) {
     [focus.sessio_id, focus.ordre - lector.abans, focus.ordre + lector.despres],
   );
   const [{ maxim }] = await consulta("SELECT max(ordre) AS maxim FROM intervencions WHERE sessio_id = ?", [focus.sessio_id]);
+  const annexos = await consulta(
+    "SELECT id FROM intervencions WHERE sessio_id = ? AND resolucio = 'annex' ORDER BY ordre", [focus.sessio_id]);
+  const bAnnexos = $("#b-annexos");
+  bAnnexos.hidden = !annexos.length || focus.resolucio === "annex";
+  if (annexos.length) {
+    bAnnexos.textContent = t("annexos", annexos.length);
+    bAnnexos.dataset.llegir = annexos[0].id;
+  }
   $("#lector-titol").textContent = `${t("sessio")} ${focus.sessio_id} · ${dataLlarga(focus.data)}`;
   $("#lector-meta").textContent = focus.sessio;
   const pdf = $("#lector-pdf");
@@ -290,7 +305,9 @@ async function obreLector(id, { mantenContext = false } = {}) {
     .map((r) => {
       const actual = r.id === lector.id;
       const original = textSenseEntitats(r.text);
-      const text = taules(actual ? ressalta(original, analisi.termes) : esc(original));
+      // Un annex o un document pot fer desenes de pàgines: si no és el text obert, només se'n veu el començament.
+      const resum = !actual && (r.resolucio === "annex" || (r.resolucio === "document" && r.text.length > 1500));
+      const text = resum ? fragment(textPla(r.text), []) : taules(actual ? ressalta(original, analisi.termes) : esc(original));
       return `<article class="torn${actual ? " actual" : ""}" ${actual ? 'id="torn-actual"' : ""}>
         <header><strong>${nomOrador(r)}</strong> ${etiquetes(r)} <span class="torn-pag">${t("pagina")} ${r.pagina}</span></header>
         <div class="torn-text">${text.replace(/\n+/g, "</p><p>").replace(/^/, "<p>")}</p></div>
@@ -351,7 +368,7 @@ async function exportaMD() {
     "",
   ];
   for (const r of files) {
-    const qui = r.nom_sencer ?? r.orador ?? t("sense_orador");
+    const qui = r.nom_sencer ?? (r.resolucio === "document" ? t("document") : r.orador) ?? t("sense_orador");
     const pdf = r.url_pdf ? ` · [PDF](${r.url_pdf}#page=${r.pagina})` : "";
     linies.push(`## ${qui}${r.party_data ? ` (${r.party_data})` : ""} · ${r.data}`, "",
       `${t("sessio")} ${r.sessio_id}, ${t("pagina")} ${r.pagina}${pdf}${r.dubtosa ? ` · ${t("dubtosa")}` : ""}`, "",
@@ -385,6 +402,7 @@ function posaTema(tema) {
 function canviaLlengua(l) {
   posaLlengua(l);
   localStorage.setItem("vr-llengua", l);
+  document.title = `${t("titol")} · ${t("tornar_web")}`;
   $("#peu").innerHTML = t("peu").replace("{versio}", esc(manifest?.dataset.versio ?? ""));
   escriuURL();
 }
@@ -452,7 +470,7 @@ function connecta() {
   });
   $("#b-citar").addEventListener("click", () => {
     const r = lector.fila;
-    copia(t("cita", { ...r, nom: r.nom_sencer }) + (r.url_pdf ? ` ${r.url_pdf}#page=${r.pagina}` : ""), t("cita_copiada"));
+    copia(t({ annex: "cita_annex", document: "cita_document" }[r.resolucio] ?? "cita", { ...r, nom: r.nom_sencer }) + (r.url_pdf ? ` ${r.url_pdf}#page=${r.pagina}` : ""), t("cita_copiada"));
   });
   $("#b-csv").addEventListener("click", exportaCSV);
   $("#b-md").addEventListener("click", exportaMD);
@@ -489,6 +507,7 @@ async function inici() {
 
   try {
     manifest = await (await fetch(new URL("./dades/manifest.json", document.baseURI))).json();
+    document.title = `${t("titol")} · ${t("tornar_web")}`;
     $("#peu").innerHTML = t("peu").replace("{versio}", esc(manifest.dataset.versio));
     configuraNormalitzacio(manifest.db.normalitzacio);
     mesos = mesosEntre(manifest.xifres.primera_sessio.slice(0, 7), manifest.xifres.darrera_sessio.slice(0, 7));

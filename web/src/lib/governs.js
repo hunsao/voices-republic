@@ -70,6 +70,14 @@ export function direccio(g, llengua) {
   return `${t[c.carrec]}: ${c.cap} · ${t.president}: ${g.president}`;
 }
 
+// Person who led the government and the office they held, as separate pieces for the table.
+export function dirigent(g, llengua) {
+  const t = T[llengua] ?? T.ca;
+  const c = CAPS[g.inici];
+  if (!c?.carrec) return { nom: g.president, carrec: t.president + (c?.discutit ? ` (${t.discutit})` : "") };
+  return { nom: c.cap, carrec: t[c.carrec] };
+}
+
 export function etiquetaGovern(g, llengua) {
   return `${nomGovern(g, llengua)} (${periode(g.inici, g.fi, llengua)}) · ${direccio(g, llengua)}`;
 }

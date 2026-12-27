@@ -56,7 +56,7 @@ export function creaComparar({ base, consulta, estatFiltres, parelles, onParaula
   function sqlGrup(g) {
     // Els filtres de la barra lateral, menys els que defineixen els grups.
     // La presidència de la sessió s'exclou sempre: és vocabulari de procediment, no del grup.
-    const e = { ...estatFiltres(), q: "", persona: "", partit: "", govern: "", pres: "0" };
+    const e = { ...estatFiltres(), q: "", persona: "", partit: "", govern: "", pres: "0", annex: "0" };
     const [tipus, valor] = g.split(":");
     if (tipus === "persona") e.persona = valor;
     if (tipus === "partit") e.partit = valor;
